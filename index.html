@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Airtime Marketplace - Buy & Sell Airtime with Pi</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{margin:0;background:#f6f2ff;color:#222}
+  header{background:#6a1b9a;color:#fff;padding:16px;text-align:center}
+  .wrap{max-width:1000px;margin:auto;padding:12px}
+  input,select,textarea,button{padding:12px;border-radius:10px;border:1px solid #ddd;width:100%;font-size:15px;margin-bottom:8px}
+  button{background:#6a1b9a;color:#fff;border:none;cursor:pointer;font-weight:bold}
+  button:active{transform:scale(.98)}
+  button.secondary{background:#fff;color:#6a1b9a;border:2px solid #6a1b9a}
+  button:disabled{opacity:.6}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .price{font-weight:bold;font-size:20px;color:#6a1b9a}
+  .badge{display:inline-block;background:#d4edda;padding:3px 8px;border-radius:20px;font-size:12px;margin-right:4px}
+  .badge.data{background:#cce5ff}
+  .badge.airtime{background:#fff3cd}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:12px;z-index:99}
+  .modal.open{display:flex}
+  .box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+  .steps{background:#f6f2ff;padding:10px;border-radius:10px;font-size:13px;margin:10px 0}
+  .small{font-size:13px;color:#555}
+  .row{display:flex;gap:8px} .row>*{flex:1}
+  #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 16px;border-radius:20px;display:none;z-index:999;max-width:90%;text-align:center}
+  .toggle{display:flex;gap:8px} .toggle button{flex:1} .toggle button.active{background:#2e0a4a}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<header>
+  <h1 style="margin:0">🌍 Global Airtime Marketplace</h1>
+  <p style="font-size:14px">A global marketplace to buy and sell airtime and data bundles, including sending top-ups to others using Pi.</p>
+  <p style="font-size:13px">💜 Pay with Pi ONLY • ⚡ Instant Top-up • 👥 Send to Anyone</p>
+  <button id="loginBtn" type="button" style="max-width:260px;background:#fff;color:#6a1b9a">Login with Pi</button>
+  <div id="userInfo" style="font-size:13px;margin-top:6px"></div>
+  <div id="modeInfo" style="font-size:12px;opacity:.8"></div>
+</header>
+
+<div class="wrap">
+  <div class="toggle">
+    <button id="tabBuy" type="button" class="active">Buy Airtime / Data</button>
+    <button id="tabSell" type="button" class="secondary">Sell Airtime / Data</button>
+  </div>
+
+  <div class="row">
+    <select id="filterCountry">
+      <option value="">All Countries</option>
+      <option>Zimbabwe</option><option>South Africa</option><option>Nigeria</option><option>Kenya</option><option>Ghana</option><option>Botswana</option><option>Zambia</option><option>USA</option><option>UK</option><option>India</option><option>Philippines</option>
+    </select>
+    <select id="filterNetwork">
+      <option value="">All Networks</option>
+      <option>Econet</option><option>NetOne</option><option>Telecel</option><option>MTN</option><option>Airtel</option><option>Safaricom</option><option>Glo</option><option>Vodacom</option><option>Orange</option><option>Telkom</option><option>T-Mobile</option><option>EE</option>
+    </select>
+    <select id="filterType">
+      <option value="">Airtime + Data</option><option value="Airtime">Airtime Only</option><option value="Data">Data Only</option>
+    </select>
+  </div>
+  <input id="search" placeholder="Search e.g. Econet 5GB, MTN 10GB, Airtel...">
+
+  <div class="row">
+    <button id="sellBtn" type="button">+ List Airtime / Bundle for Sale</button>
+    <button id="ordersBtn" type="button" class="secondary">My Top-ups / Orders</button>
+  </div>
+
+  <h3>Available Offers <span id="count" class="small"></span></h3>
+  <div id="list" class="grid"></div>
+
+  <div class="steps"><b>How it works:</b><br>1. Choose Country + Network + Bundle<br>2. Enter YOUR number OR someone else's number<br>3. Pay with Pi - Top-up is sent instantly<br>4. Seller gets Pi after successful delivery. Escrow protects you if top-up fails.</div>
+  <div class="steps"><b>Sellers:</b> List airtime & bundles for every country's network subscribers. Citizens buy from your country or from anywhere.</div>
+</div>
+
+<!-- BUY MODAL -->
+<div id="buyModal" class="modal"><div class="box">
+  <h2 id="bTitle"></h2>
+  <p id="bDesc" class="small"></p>
+  <p class="price" id="bPrice"></p>
+  <label class="small">Top-up for:</label>
+  <div class="toggle">
+    <button id="forMeBtn" type="button" class="active">For Me</button>
+    <button id="forOtherBtn" type="button" class="secondary">For Someone Else</button>
+  </div>
+  <label class="small">Recipient Phone Number (with country code)</label>
+  <input id="recipientPhone" placeholder="e.g. +263 77 123 4567">
+  <label class="small">Recipient Name (optional - if for someone else)</label>
+  <input id="recipientName" placeholder="e.g. John - Harare">
+  <label style="display:block;margin:6px 0"><input type="checkbox" id="confirmCheck" style="width:auto"> I confirm this number & network are correct. Airtime top-ups cannot be reversed.</label>
+  <button id="payBtn" type="button">Pay with Pi - Send Top-up ⚡</button>
+  <button id="closeBuyBtn" type="button" class="secondary">Close</button>
+</div></div>
+
+<!-- SELL MODAL -->
+<div id="sellModal" class="modal"><div class="box">
+  <h2>List Airtime / Data for Sale</h2>
+  <select id="sType"><option value="Airtime">Airtime</option><option value="Data">Data Bundle</option><option value="Airtime + Data">Airtime + Data Combo</option></select>
+  <select id="sCountry"><option>Zimbabwe</option><option>South Africa</option><option>Nigeria</option><option>Kenya</option><option>Ghana</option><option>Botswana</option><option>Zambia</option><option>USA</option><option>UK</option><option>India</option><option>Philippines</option><option>Other</option></select>
+  <select id="sNetwork"><option>Econet</option><option>NetOne</option><option>Telecel</option><option>MTN</option><option>Airtel</option><option>Safaricom</option><option>Glo</option><option>Vodacom</option><option>Orange</option><option>Telkom</option><option>T-Mobile</option><option>EE</option><option>Other</option></select>
+  <input id="sTitle" placeholder="e.g. Econet 5GB Data - 30 Days">
+  <input id="sValue" placeholder="Value e.g. $5 Airtime / 5GB">
+  <input id="sPrice" type="number" placeholder="Price in Pi e.g. 2.5">
+  <textarea id="sDesc" placeholder="Validity, delivery time, e.g. Instant delivery, 30 days valid"></textarea>
+  <button id="addBtn" type="button">List Offer ✅</button>
+  <button id="closeSellBtn" type="button" class="secondary">Cancel</button>
+</div></div>
+
+<!-- ORDERS MODAL -->
+<div id="ordersModal" class="modal"><div class="box">
+  <h2>My Top-ups / Orders</h2>
+  <div id="ordersList"></div>
+  <button id="closeOrdersBtn" type="button" class="secondary">Close</button>
+</div></div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function(){
+  let currentUser=null, selected=null, forOther=false, isPiAvailable=false;
+  try{ if(window.Pi){ window.Pi.init({version:"2.0", sandbox:false}); isPiAvailable=true; } }catch(e){ isPiAvailable=false; }
+  document.getElementById('modeInfo').textContent = isPiAvailable ? "Pi SDK loaded" : "Demo Mode - buttons still work for testing";
+  function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',3000); }
+
+  let products=[];
+  try{ products=JSON.parse(localStorage.getItem('airtime_products')||'null')||[] }catch(e){ products=[] }
+  if(!products.length){
+    products=[
+      {id:1,title:"Econet 5GB Data - 30 Days",type:"Data",country:"Zimbabwe",network:"Econet",value:"5GB",price:2.5,desc:"Instant delivery • Valid 30 days • All Econet subscribers"},
+      {id:2,title:"Econet $5 Airtime",type:"Airtime",country:"Zimbabwe",network:"Econet",value:"$5",price:1.8,desc:"Instant top-up • For you or someone else"},
+      {id:3,title:"NetOne 10GB Data - 30 Days",type:"Data",country:"Zimbabwe",network:"NetOne",value:"10GB",price:3.2,desc:"Instant • NetOne Zimbabwe"},
+      {id:4,title:"MTN 2GB Data - 7 Days",type:"Data",country:"South Africa",network:"MTN",value:"2GB",price:1.5,desc:"MTN SA • Instant"},
+      {id:5,title:"Airtel $10 Airtime",type:"Airtime",country:"Nigeria",network:"Airtel",value:"$10",price:3.0,desc:"Airtel Nigeria • Instant"},
+      {id:6,title:"Safaricom 5GB Data",type:"Data",country:"Kenya",network:"Safaricom",value:"5GB",price:2.2,desc:"Safaricom Kenya • Instant"},
+      {id:7,title:"Glo 10GB Data",type:"Data",country:"Nigeria",network:"Glo",value:"10GB",price:2.8,desc:"Glo Nigeria • 30 days"},
+      {id:8,title:"Vodacom 1GB Data",type:"Data",country:"South Africa",network:"Vodacom",value:"1GB",price:0.9
