@@ -20,8 +20,8 @@
 </div>
 
 <div class="row">
-<select id="fCountry" onchange="render()"><option value="">All Countries</option></select>
-<select id="fNetwork" onchange="render()"><option value="">All Networks</option><option>Econet</option><option>NetOne</option><option>Telecel</option><option>MTN</option><option>Airtel</option><option>Safaricom</option><option>Glo</option><option>Vodacom</option><option>Orange</option><option>Telkom</option><option>T-Mobile</option><option>EE</option><option>China Mobile</option><option>Other</option></select>
+<select id="fCountry" onchange="onFilterCountry()"><option value="">All Countries</option></select>
+<select id="fNetwork" onchange="render()"><option value="">All Networks</option></select>
 <select id="fType" onchange="render()"><option value="">Airtime + Data</option><option value="Airtime">Airtime Only</option><option value="Data">Data Only</option></select>
 </div>
 
@@ -52,8 +52,8 @@
 <div id="sellModal" class="modal"><div class="box">
 <h2>List Airtime / Data for Sale</h2>
 <select id="sType"><option value="Airtime">Airtime</option><option value="Data">Data Bundle</option><option value="Airtime + Data">Airtime + Data Combo</option></select>
-<select id="sCountry"><option value="">Select Country</option></select>
-<select id="sNetwork"><option>Econet</option><option>NetOne</option><option>Telecel</option><option>MTN</option><option>Airtel</option><option>Safaricom</option><option>Glo</option><option>Vodacom</option><option>Orange</option><option>Telkom</option><option>T-Mobile</option><option>EE</option><option>China Mobile</option><option>Other</option></select>
+<select id="sCountry" onchange="onSellCountry()"><option value="">Select Country</option></select>
+<select id="sNetwork"><option value="">Select Network - First Select Country</option></select>
 <input id="sTitle" placeholder="e.g. 5GB Data - 30 Days">
 <input id="sValue" placeholder="Value e.g. $5 Airtime / 5GB">
 <input id="sPrice" type="number" step="0.01" placeholder="Price in Pi e.g. 2.5">
@@ -78,126 +78,34 @@
 <script>
 var COUNTRIES=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
 
-var currentUser=null;
-var selected=null;
-var orders=[];
-var products=[
-{id:1,title:"5GB Data - 30 Days",type:"Data",country:"Zimbabwe",network:"Econet",value:"5GB",price:2.5,desc:"Instant delivery"},
-{id:2,title:"$5 Airtime",type:"Airtime",country:"Zimbabwe",network:"Econet",value:"$5",price:1.8,desc:"Instant top-up"},
-{id:3,title:"10GB Data",type:"Data",country:"Zimbabwe",network:"NetOne",value:"10GB",price:3.2,desc:"Instant"},
-{id:4,title:"2GB Data",type:"Data",country:"South Africa",network:"MTN",value:"2GB",price:1.5,desc:"Instant"},
-{id:5,title:"$10 Airtime",type:"Airtime",country:"Nigeria",network:"Airtel",value:"$10",price:3,desc:"Instant"},
-{id:6,title:"5GB Data",type:"Data",country:"Kenya",network:"Safaricom",value:"5GB",price:2.2,desc:"Instant"},
-{id:7,title:"$15 Airtime",type:"Airtime",country:"United States",network:"T-Mobile",value:"$15",price:4.5,desc:"Instant"},
-{id:8,title:"$10 Airtime",type:"Airtime",country:"Ghana",network:"MTN",value:"$10",price:2.9,desc:"Instant"}
-];
-
-function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},3000);}
-
-window.openModal=function(id){document.getElementById(id).classList.add("open");};
-window.closeModal=function(id){document.getElementById(id).classList.remove("open");};
-
-window.setTab=function(m){
-document.getElementById("tabBuy").className=m==="buy"?"":"secondary";
-document.getElementById("tabSell").className=m==="sell"?"":"secondary";
-if(m==="sell"){document.getElementById("sellModal").classList.add("open");}
-};
-
-window.setForOther=function(v){
-document.getElementById("forMeBtn").className=v?"secondary":"active";
-document.getElementById("forOtherBtn").className=v?"active":"secondary";
-};
-
-window.render=function(){
-var c=document.getElementById("fCountry").value;
-var n=document.getElementById("fNetwork").value;
-var t=document.getElementById("fType").value;
-var q=document.getElementById("search").value.toLowerCase();
-var out="";
-var count=0;
-for(var i=0;i<products.length;i++){
-var p=products[i];
-if(c&&p.country!==c)continue;
-if(n&&p.network!==n)continue;
-if(t&&p.type!==t&&p.type.indexOf(t)===-1)continue;
-if(q&&p.title.toLowerCase().indexOf(q)===-1&&p.country.toLowerCase().indexOf(q)===-1)continue;
-count++;
-out+='<div class="card"><span class="badge">'+p.type+'</span><span class="badge">'+p.country+'</span><span class="badge">'+p.network+'</span><h3>'+p.title+'</h3><p class="small">Value: <b>'+p.value+'</b><br>'+p.desc+'</p><p class="price">'+p.price+' Pi</p><button onclick="openBuy('+p.id+')">Buy / Send Top-up ⚡</button></div>';
-}
-document.getElementById("count").textContent="("+count+" offers)";
-document.getElementById("list").innerHTML=out||"<p>No offers yet. Be the first to list.</p>";
-};
-
-window.openBuy=function(id){
-for(var i=0;i<products.length;i++){if(products[i].id===id){selected=products[i];break;}}
-document.getElementById("bTitle").textContent=selected.title;
-document.getElementById("bDesc").textContent=selected.country+" • "+selected.network+" • "+selected.desc;
-document.getElementById("bPrice").textContent=selected.price+" Pi";
-document.getElementById("buyModal").classList.add("open");
-};
-
-window.doLogin=function(){
-currentUser={username:"demo_user"};
-document.getElementById("userInfo").textContent="Logged in as @demo_user - Open in Pi Browser for real login";
-document.getElementById("loginBtn").textContent="Logged in ✅";
-toast("Logged in ✅");
-};
-
-window.doAdd=function(){
-var co=document.getElementById("sCountry").value;
-var ti=document.getElementById("sTitle").value.trim();
-var pr=parseFloat(document.getElementById("sPrice").value);
-if(!co){toast("Please select Country");return;}
-if(!ti||!pr){toast("Enter title and price");return;}
-products.unshift({id:Date.now(),title:ti,type:document.getElementById("sType").value,country:co,network:document.getElementById("sNetwork").value,value:document.getElementById("sValue").value||ti,price:pr,desc:document.getElementById("sDesc").value||"Instant"});
-window.render();
-window.closeModal("sellModal");
-toast("Listed for "+co+" ✅");
-document.getElementById("sTitle").value="";
-document.getElementById("sValue").value="";
-document.getElementById("sPrice").value="";
-document.getElementById("sDesc").value="";
-};
-
-window.doPay=function(){
-if(!currentUser){toast("Please Login with Pi first");return;}
-var ph=document.getElementById("phone").value.trim();
-if(ph.length<7){toast("Enter valid phone number");return;}
-if(!document.getElementById("confirmCheck").checked){toast("Please tick confirm checkbox");return;}
-if(!selected){toast("Select an offer first");return;}
-orders.unshift({title:selected.title,country:selected.country,network:selected.network,price:selected.price,phone:ph,date:new Date().toLocaleString()});
-window.closeModal("buyModal");
-document.getElementById("successText").innerHTML="<b>"+selected.title+"</b><br>"+selected.country+" • "+selected.network+"<br>To: <b>"+ph+"</b><br>Amount: <b>"+selected.price+" Pi</b>";
-window.openModal("successModal");
-document.getElementById("phone").value="";
-document.getElementById("rname").value="";
-document.getElementById("confirmCheck").checked=false;
-};
-
-window.closeSuccess=function(){window.closeModal("successModal");toast("Successful ✅");};
-window.viewOrdersFromSuccess=function(){window.closeModal("successModal");window.openOrders();};
-
-window.openOrders=function(){
-var el=document.getElementById("ordersList");
-if(orders.length===0){el.innerHTML="<p>No top-ups yet.</p>";}
-else{
-var h="";
-for(var i=0;i<orders.length;i++){var o=orders[i];h+="<div style='background:#f6f2ff;padding:10px;border-radius:10px;margin-bottom:8px'><b>"+o.title+"</b><br>"+o.country+" • "+o.network+"<br>To: "+o.phone+"<br>Price: "+o.price+" Pi<br><span class='small'>"+o.date+" • ✅ Successful</span></div>";}
-el.innerHTML=h;
-}
-window.openModal("ordersModal");
-};
-
-// Fill countries - this MUST run before render
-(function(){
-var fc=document.getElementById("fCountry");
-var sc=document.getElementById("sCountry");
-for(var i=0;i<COUNTRIES.length;i++){
-var o1=document.createElement("option");o1.value=COUNTRIES[i];o1.textContent=COUNTRIES[i];fc.appendChild(o1);
-var o2=document.createElement("option");o2.value=COUNTRIES[i];o2.textContent=COUNTRIES[i];sc.appendChild(o2);
-}
-window.render();
-})();
-</script>
-</body>
-</html>
+// NETWORKS PER COUNTRY - THIS IS THE FIX
+var NETWORKS={
+"Zimbabwe":["Econet","NetOne","Telecel"],
+"South Africa":["MTN","Vodacom","Cell C","Telkom"],
+"Nigeria":["MTN","Airtel","Glo","9mobile"],
+"Kenya":["Safaricom","Airtel","Telkom Kenya"],
+"Ghana":["MTN","Telecel","AirtelTigo"],
+"Botswana":["Mascom","Orange","BTC"],
+"Zambia":["MTN","Airtel","Zamtel"],
+"Malawi":["Airtel","TNM"],
+"Mozambique":["Vodacom","Movitel","Tmcel"],
+"Namibia":["MTC","TN Mobile"],
+"Lesotho":["Vodacom","Econet"],
+"Eswatini":["MTN","Eswatini Mobile"],
+"Ethiopia":["Ethio Telecom","Safaricom Ethiopia"],
+"Tanzania":["Vodacom","Airtel","Tigo","Halotel"],
+"Uganda":["MTN","Airtel"],
+"Rwanda":["MTN","Airtel"],
+"Cameroon":["MTN","Orange","Camtel"],
+"Senegal":["Orange","Free","Expresso"],
+"Congo":["Airtel","MTN","Orange"],
+"Egypt":["Vodafone","Orange","Etisalat","WE"],
+"Morocco":["Maroc Telecom","Orange","Inwi"],
+"Algeria":["Djezzy","Mobilis","Ooredoo"],
+"Tunisia":["Ooredoo","Orange","Tunisie Telecom"],
+"United States":["Verizon","AT&T","T-Mobile","Mint Mobile"],
+"United Kingdom":["EE","O2","Vodafone","Three"],
+"Canada":["Rogers","Bell","Telus"],
+"India":["Jio","Airtel","Vi","BSNL"],
+"Pakistan":["Jazz","Telenor","Zong","Ufone"],
+"Bangladesh":["Grameenphone
