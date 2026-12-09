@@ -93,4 +93,108 @@
 
 <script>
 var COUNTRIES=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
-var NETWORKS={"Zimbabwe":["Econet","NetOne","Telecel"],"South Africa":["MTN","Vodacom","Cell C","Telkom"],"Nigeria":["MTN","Airtel","Glo","9mobile"],"Kenya":["Safaricom","Airtel","Telkom Kenya"],"Ghana":["MTN","Telecel","AirtelTigo"],"Botswana":["Mascom
+var NETWORKS={"Zimbabwe":["Econet","NetOne","Telecel"],"South Africa":["MTN","Vodacom","Cell C","Telkom"],"Nigeria":["MTN","Airtel","Glo","9mobile"],"Kenya":["Safaricom","Airtel","Telkom Kenya"],"Ghana":["MTN","Telecel","AirtelTigo"],"Botswana":["Mascom","Orange","BTC"],"Zambia":["MTN","Airtel","Zamtel"],"Malawi":["Airtel","TNM"],"Mozambique":["Vodacom","Movitel","Tmcel"],"Namibia":["MTC","TN Mobile"],"Lesotho":["Vodacom","Econet"],"Eswatini":["MTN","Eswatini Mobile"],"Ethiopia":["Ethio Telecom","Safaricom Ethiopia"],"Tanzania":["Vodacom","Airtel","Tigo","Halotel"],"Uganda":["MTN","Airtel"],"Rwanda":["MTN","Airtel"],"Cameroon":["MTN","Orange","Camtel"],"Senegal":["Orange","Free","Expresso"],"Egypt":["Vodafone","Orange","Etisalat","WE"],"Morocco":["Maroc Telecom","Orange","Inwi"],"Algeria":["Djezzy","Mobilis","Ooredoo"],"Tunisia":["Ooredoo","Orange","Tunisie Telecom"],"United States":["Verizon","AT&T","T-Mobile","Mint Mobile"],"United Kingdom":["EE","O2","Vodafone","Three"],"Canada":["Rogers","Bell","Telus"],"India":["Jio","Airtel","Vi","BSNL"],"Pakistan":["Jazz","Telenor","Zong","Ufone"],"Bangladesh":["Grameenphone","Robi","Banglalink"],"Philippines":["Globe","Smart","DITO"],"Indonesia":["Telkomsel","Indosat","XL Axiata"],"Malaysia":["CelcomDigi","Maxis","U Mobile"],"Singapore":["Singtel","StarHub","M1"],"Thailand":["AIS","TrueMove","DTAC"],"Vietnam":["Viettel","Vinaphone","Mobifone"],"China":["China Mobile","China Unicom","China Telecom"],"Japan":["NTT Docomo","SoftBank","au"],"South Korea":["SK Telecom","KT","LG U+"],"Australia":["Telstra","Optus","Vodafone"],"Germany":["Telekom","Vodafone","O2"],"France":["Orange","SFR","Bouygues","Free"],"Spain":["Movistar","Orange","Vodafone"],"Italy":["TIM","Vodafone","WindTre"],"Brazil":["Vivo","Claro","TIM"],"Mexico":["Telcel","AT&T Mexico","Movistar"],"Turkey":["Turkcell","Vodafone","Turk Telekom"],"Russia":["MTS","Beeline","MegaFon"],"United Arab Emirates":["Etisalat","du"],"Saudi Arabia":["STC","Mobily","Zain"]};
+function getNetworks(c){if(!c)return[];if(NETWORKS[c])return NETWORKS[c];return ["MTN","Airtel","Orange","Vodacom","Other"];}
+
+var currentUser=null,selected=null,orders=[];
+var products=[
+{id:1,title:"$5 Airtime",type:"Airtime",country:"Zimbabwe",network:"Econet",value:"$5",price:1.8,desc:"Instant",bulk:10000,unit:5,stock:2000,total:2000},
+{id:2,title:"$5 Airtime",type:"Airtime",country:"Zimbabwe",network:"Econet",value:"$5",price:1.8,desc:"Instant",bulk:5000,unit:5,stock:1000,total:1000},
+{id:3,title:"10GB Data",type:"Data",country:"Zimbabwe",network:"NetOne",value:"10GB",price:3.2,desc:"Instant",bulk:1000,unit:10,stock:100,total:100},
+{id:4,title:"$5 Airtime",type:"Airtime",country:"South Africa",network:"MTN",value:"$5",price:1.5,desc:"Instant",bulk:5000,unit:5,stock:1000,total:1000},
+{id:5,title:"$10 Airtime",type:"Airtime",country:"Nigeria",network:"Airtel",value:"$10",price:3,desc:"Instant",bulk:10000,unit:10,stock:1000,total:1000},
+{id:6,title:"$5 Airtime",type:"Airtime",country:"Kenya",network:"Safaricom",value:"$5",price:2.2,desc:"Instant",bulk:5000,unit:5,stock:1000,total:1000}
+];
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},3500);}
+window.openModal=function(id){document.getElementById(id).classList.add("open");};
+window.closeModal=function(id){document.getElementById(id).classList.remove("open");};
+window.setTab=function(m){document.getElementById("tabBuy").className=m==="buy"?"":"secondary";document.getElementById("tabSell").className=m==="sell"?"":"secondary";if(m==="sell"){document.getElementById("sellModal").classList.add("open");setTimeout(calcBulk,50);}};
+window.setForOther=function(v){document.getElementById("forMeBtn").className=v?"secondary":"active";document.getElementById("forOtherBtn").className=v?"active":"secondary";};
+window.calcBulk=function(){
+var bulk=parseFloat(document.getElementById("sBulk").value)||0;
+var unit=parseFloat(document.getElementById("sUnit").value)||5;
+var price=parseFloat(document.getElementById("sPrice").value)||0;
+var units=bulk>0&&unit>0?Math.floor(bulk/unit):0;
+var totalRev=units*price;
+document.getElementById("bulkCalc").innerHTML="<b>📦 Units to sell:</b> "+units+" x $"+unit+" units<br><b>💰 If all sold:</b> "+totalRev.toFixed(2)+" Pi total<br><b>📉 Your bulk cost:</b> $"+bulk+"<br><span class='small'>Example: $10,000 / $5 = 2000 units. Sell each at 2.5 Pi = 5000 Pi total.</span>";
+};
+window.onFilterCountry=function(){
+var c=document.getElementById("fCountry").value;var net=document.getElementById("fNetwork");net.innerHTML="";
+var all=document.createElement("option");all.value="";all.textContent="All Networks";net.appendChild(all);
+if(c){var l=getNetworks(c);for(var i=0;i<l.length;i++){var o=document.createElement("option");o.value=l[i];o.textContent=l[i];net.appendChild(o);}}
+else{var d=["Econet","NetOne","Telecel","MTN","Airtel","Safaricom","Glo","Vodacom","Orange","T-Mobile","EE","Jio","Globe","Other"];for(var j=0;j<d.length;j++){var o2=document.createElement("option");o2.value=d[j];o2.textContent=d[j];net.appendChild(o2);}}
+window.render();
+};
+window.onSellCountry=function(){
+var c=document.getElementById("sCountry").value;var net=document.getElementById("sNetwork");net.innerHTML="";
+if(!c){var x=document.createElement("option");x.value="";x.textContent="Select Network - First Select Country";net.appendChild(x);return;}
+var l=getNetworks(c);for(var i=0;i<l.length;i++){var o=document.createElement("option");o.value=l[i];o.textContent=l[i];net.appendChild(o);}
+var o2=document.createElement("option");o2.value="Other";o2.textContent="Other";net.appendChild(o2);
+};
+window.render=function(){
+var c=document.getElementById("fCountry").value;var n=document.getElementById("fNetwork").value;var t=document.getElementById("fType").value;var q=document.getElementById("search").value.toLowerCase();
+var out="";var count=0;
+for(var i=0;i<products.length;i++){var p=products[i];
+if(p.stock<=0)continue;
+if(c&&p.country!==c)continue;if(n&&p.network!==n)continue;if(t&&p.type!==t&&p.type.indexOf(t)===-1)continue;
+if(q&&p.title.toLowerCase().indexOf(q)===-1&&p.country.toLowerCase().indexOf(q)===-1)continue;
+count++;
+out+='<div class="card"><span class="badge">'+p.type+'</span><span class="badge">'+p.country+'</span><span class="badge">'+p.network+'</span><h3>'+p.title+'</h3><p class="small">Value: <b>'+p.value+'</b><br>'+p.desc+'</p><p class="stock">📦 Stock: '+p.stock+' / '+p.total+' units left</p><p class="small">Bulk: $'+p.bulk+' • Unit: $'+p.unit+'</p><p class="price">'+p.price+' Pi per unit</p><button onclick="openBuy('+p.id+')">Buy / Send Top-up ⚡</button></div>';}
+document.getElementById("count").textContent="("+count+" offers)";
+document.getElementById("list").innerHTML=out||"<p>No offers yet. Be the first to list bulk.</p>";
+};
+window.changeQty=function(d){var q=document.getElementById("qty");var v=parseInt(q.value)||1;v+=d;if(v<1)v=1;if(selected&&v>selected.stock)v=selected.stock;q.value=v;updateTotal();};
+window.updateTotal=function(){
+if(!selected)return;var q=parseInt(document.getElementById("qty").value)||1;if(q>selected.stock)q=selected.stock;document.getElementById("qty").value=q;
+document.getElementById("totalPrice").textContent="Total: "+(q*selected.price).toFixed(2)+" Pi for "+q+" unit(s)";
+document.getElementById("bStock").textContent="📦 Stock left: "+selected.stock+" units";
+};
+window.openBuy=function(id){for(var i=0;i<products.length;i++){if(products[i].id===id){selected=products[i];break;}}document.getElementById("bTitle").textContent=selected.title;document.getElementById("bDesc").textContent=selected.country+" • "+selected.network+" • "+selected.desc;document.getElementById("bPrice").textContent=selected.price+" Pi per unit";document.getElementById("qty").value=1;updateTotal();document.getElementById("buyModal").classList.add("open");};
+window.doLogin=function(){currentUser={username:"demo_user"};document.getElementById("userInfo").textContent="Logged in as @demo_user";document.getElementById("loginBtn").textContent="Logged in ✅";toast("Logged in ✅");};
+window.doAdd=function(){
+var co=document.getElementById("sCountry").value;var ne=document.getElementById("sNetwork").value;var ti=document.getElementById("sTitle").value.trim();
+var bulk=parseFloat(document.getElementById("sBulk").value)||0;var unit=parseFloat(document.getElementById("sUnit").value)||5;var pr=parseFloat(document.getElementById("sPrice").value)||0;
+if(!co){toast("Please select Country");return;}
+if(!ne){toast("Please select Network");return;}
+if(!bulk||bulk<unit){toast("Bulk must be bigger than unit e.g. Bulk 10000, Unit 5");return;}
+if(!pr){toast("Enter price per unit in Pi");return;}
+var units=Math.floor(bulk/unit);
+var title=ti||("$"+unit+" Airtime");
+products.unshift({id:Date.now(),title:title,type:document.getElementById("sType").value,country:co,network:ne,value:"$"+unit,price:pr,desc:document.getElementById("sDesc").value||"Instant - Bulk Seller",bulk:bulk,unit:unit,stock:units,total:units});
+window.render();window.closeModal("sellModal");toast("Bulk listed ✅ "+units+" units x $"+unit+" = $"+bulk);
+document.getElementById("sTitle").value="";document.getElementById("sPrice").value="";document.getElementById("sDesc").value="";
+};
+window.doPay=function(){
+if(!currentUser){toast("Please Login with Pi first");return;}
+var ph=document.getElementById("phone").value.trim();
+if(ph.length<7){toast("Enter valid phone number");return;}
+if(!document.getElementById("confirmCheck").checked){toast("Please tick confirm checkbox");return;}
+if(!selected){toast("Select an offer first");return;}
+var qty=parseInt(document.getElementById("qty").value)||1;
+if(qty>selected.stock){toast("Only "+selected.stock+" left");return;}
+var total=(qty*selected.price).toFixed(2);
+selected.stock-=qty;
+orders.unshift({title:selected.title+" x"+qty,country:selected.country,network:selected.network,price:parseFloat(total),phone:ph,date:new Date().toLocaleString()});
+window.closeModal("buyModal");
+document.getElementById("successText").innerHTML="<b>"+selected.title+" x "+qty+"</b><br>"+selected.country+" • "+selected.network+"<br>To: <b>"+ph+"</b><br>Amount: <b>"+total+" Pi</b><br>Stock left for seller: "+selected.stock;
+window.openModal("successModal");
+window.render();
+document.getElementById("phone").value="";document.getElementById("rname").value="";document.getElementById("confirmCheck").checked=false;
+};
+window.closeSuccess=function(){window.closeModal("successModal");toast("Successful ✅");};
+window.viewOrdersFromSuccess=function(){window.closeModal("successModal");window.openOrders();};
+window.openOrders=function(){
+var el=document.getElementById("ordersList");
+if(orders.length===0){el.innerHTML="<p>No top-ups yet.</p>";}
+else{var h="";for(var i=0;i<orders.length;i++){var o=orders[i];h+="<div style='background:#f6f2ff;padding:10px;border-radius:10px;margin-bottom:8px'><b>"+o.title+"</b><br>"+o.country+" • "+o.network+"<br>To: "+o.phone+"<br>Price: "+o.price+" Pi<br><span class='small'>"+o.date+" • ✅ Successful</span></div>";}el.innerHTML=h;}
+window.openModal("ordersModal");
+};
+(function(){
+var fc=document.getElementById("fCountry");var sc=document.getElementById("sCountry");
+for(var i=0;i<COUNTRIES.length;i++){var o1=document.createElement("option");o1.value=COUNTRIES[i];o1.textContent=COUNTRIES[i];fc.appendChild(o1);var o2=document.createElement("option");o2.value=COUNTRIES[i];o2.textContent=COUNTRIES[i];sc.appendChild(o2);}
+var fn=document.getElementById("fNetwork");var def=["Econet","NetOne","Telecel","MTN","Airtel","Safaricom","Glo","Vodacom","Orange","T-Mobile","EE","Jio","Globe","Other"];for(var j=0;j<def.length;j++){var od=document.createElement("option");od.value=def[j];od.textContent=def[j];fn.appendChild(od);}
+window.render();calcBulk();
+})();
+</script>
+</body>
+</html>
