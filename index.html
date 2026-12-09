@@ -1,38 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Global Airtime Marketplace - Buy & Sell Airtime with Pi</title>
-<style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f6f2ff;color:#222}
-header{background:#6a1b9a;color:#fff;padding:18px 14px;text-align:center}
-.wrap{max-width:1000px;margin:auto;padding:12px}
-input,select,textarea,button{padding:13px;border-radius:12px;border:1px solid #ddd;width:100%;font-size:15px;margin-bottom:8px}
-button{background:#6a1b9a;color:#fff;border:none;font-weight:bold;cursor:pointer}
-button.secondary{background:#fff;color:#6a1b9a;border:2px solid #6a1b9a}
-button.success{background:#1a9e4b;color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.price{font-weight:bold;font-size:20px;color:#6a1b9a}
-.badge{display:inline-block;background:#e8d5f5;padding:4px 9px;border-radius:20px;font-size:12px;margin:2px 2px 2px 0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:12px;z-index:99}
-.modal.open{display:flex}.box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:480px;max-height:92vh;overflow:auto;text-align:center}
-.box input,.box select,.box textarea{text-align:left}
-.small{font-size:13px;color:#555}.steps{background:#fff;padding:12px;border-radius:12px;font-size:13px;margin:10px 0}
-.row{display:flex;gap:8px}.row>*{flex:1}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:20px;display:none;z-index:999;max-width:92%;text-align:center}
-.toggle{display:flex;gap:8px}.toggle button{flex:1}.toggle button.active{background:#2e0a4a}
-.bigcheck{font-size:60px;margin:10px 0}
-</style>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global Airtime Marketplace</title>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f6f2ff}header{background:#6a1b9a;color:#fff;padding:18px;text-align:center}.wrap{max-width:1000px;margin:auto;padding:12px}input,select,textarea,button{padding:13px;border-radius:12px;border:1px solid #ddd;width:100%;font-size:15px;margin-bottom:8px}button{background:#6a1b9a;color:#fff;border:none;font-weight:bold;cursor:pointer}button.secondary{background:#fff;color:#6a1b9a;border:2px solid #6a1b9a}button.success{background:#1a9e4b}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.card{background:#fff;border-radius:14px;padding:14px}.price{font-weight:bold;font-size:20px;color:#6a1b9a}.badge{display:inline-block;background:#e8d5f5;padding:4px 9px;border-radius:20px;font-size:12px;margin:2px}.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:12px;z-index:99}.modal.open{display:flex}.box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:480px;max-height:92vh;overflow:auto;text-align:center}.box input,.box select,.box textarea{text-align:left}.small{font-size:13px;color:#555}.steps{background:#fff;padding:12px;border-radius:12px;font-size:13px;margin:10px 0}.row{display:flex;gap:8px}.row>*{flex:1}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:20px;display:none;z-index:999}.toggle{display:flex;gap:8px}.toggle button{flex:1}.toggle button.active{background:#2e0a4a}</style>
 </head>
 <body>
 <div id="toast"></div>
 <header>
-<h1 style="margin:0">🌍 Global Airtime Marketplace</h1>
-<p style="font-size:14px;line-height:1.5">A global marketplace to buy and sell airtime and data bundles, including sending top-ups to others using Pi.<br>Airtime and bundles for every country's network subscribers can be listed for sale, and citizens buy from there.</p>
-<p style="font-size:13px">💜 Pay with Pi ONLY • ⚡ Instant Top-up • 👥 Send to Anyone</p>
-<button onclick="doLogin(this)" style="max-width:280px;background:#fff;color:#6a1b9a">Login with Pi</button>
+<h1>🌍 Global Airtime Marketplace</h1>
+<p>Buy and sell airtime and data bundles, send top-ups to others using Pi.</p>
+<p>💜 Pay with Pi ONLY • ⚡ Instant Top-up • 👥 Send to Anyone</p>
+<button id="loginBtn" onclick="doLogin()" style="max-width:280px;background:#fff;color:#6a1b9a">Login with Pi</button>
 <div id="userInfo" style="font-size:13px;margin-top:6px"></div>
 </header>
 
@@ -41,37 +18,38 @@ button.success{background:#1a9e4b;color:#fff}
 <button id="tabBuy" onclick="setTab('buy')">Buy Airtime / Data</button>
 <button id="tabSell" class="secondary" onclick="setTab('sell')">Sell Airtime / Data</button>
 </div>
+
 <div class="row">
 <select id="fCountry" onchange="render()"><option value="">All Countries</option></select>
 <select id="fNetwork" onchange="render()"><option value="">All Networks</option><option>Econet</option><option>NetOne</option><option>Telecel</option><option>MTN</option><option>Airtel</option><option>Safaricom</option><option>Glo</option><option>Vodacom</option><option>Orange</option><option>Telkom</option><option>T-Mobile</option><option>EE</option><option>China Mobile</option><option>Other</option></select>
 <select id="fType" onchange="render()"><option value="">Airtime + Data</option><option value="Airtime">Airtime Only</option><option value="Data">Data Only</option></select>
 </div>
+
 <input id="search" oninput="render()" placeholder="Search e.g. 5GB, $5 Airtime...">
+
 <div class="row">
 <button onclick="openModal('sellModal')">+ List Airtime / Bundle for Sale</button>
 <button class="secondary" onclick="openOrders()">My Top-ups / Orders</button>
 </div>
+
 <h3>Available Offers <span id="count" class="small"></span></h3>
 <div id="list" class="grid"></div>
+
 <div class="steps"><b>How it works:</b><br>1. Choose Country + Network + Bundle<br>2. Enter YOUR number OR someone else's number<br>3. Pay with Pi - Top-up is sent instantly<br>4. Seller receives Pi after successful delivery.</div>
-<div class="steps"><b>Sellers:</b> List airtime & bundles for any country's network. Buyers from anywhere can buy from you.</div>
 <p class="small" style="text-align:center"><a href="/privacy.html">Privacy Policy</a> • <a href="/terms.html">Terms of Service</a></p>
 </div>
 
-<div id="buyModal" class="modal" onclick="if(event.target===this)closeModal('buyModal')"><div class="box">
+<div id="buyModal" class="modal"><div class="box">
 <h2 id="bTitle"></h2><p id="bDesc" class="small"></p><p class="price" id="bPrice"></p>
-<label class="small">Top-up for:</label>
 <div class="toggle"><button id="forMeBtn" class="active" onclick="setForOther(false)">For Me</button><button id="forOtherBtn" class="secondary" onclick="setForOther(true)">For Someone Else</button></div>
-<label class="small">Recipient Phone Number (with country code)</label>
-<input id="phone" placeholder="e.g. +263 77 123 4567">
-<label class="small">Recipient Name (optional - if for someone else)</label>
-<input id="rname" placeholder="e.g. Mum in Harare">
-<label style="display:block;margin:6px 0;text-align:left"><input type="checkbox" id="confirmCheck" style="width:auto"> I confirm this number & network are correct. Top-ups cannot be reversed.</label>
-<button onclick="doPay(this)">Pay with Pi - Send Top-up ⚡</button>
+<label class="small">Recipient Phone Number</label><input id="phone" placeholder="e.g. +263 77 123 4567">
+<label class="small">Recipient Name (optional)</label><input id="rname" placeholder="e.g. Mum in Harare">
+<label style="display:block;text-align:left;margin:8px 0"><input type="checkbox" id="confirmCheck" style="width:auto"> I confirm this number & network are correct.</label>
+<button onclick="doPay()">Pay with Pi - Send Top-up ⚡</button>
 <button class="secondary" onclick="closeModal('buyModal')">Close</button>
 </div></div>
 
-<div id="sellModal" class="modal" onclick="if(event.target===this)closeModal('sellModal')"><div class="box">
+<div id="sellModal" class="modal"><div class="box">
 <h2>List Airtime / Data for Sale</h2>
 <select id="sType"><option value="Airtime">Airtime</option><option value="Data">Data Bundle</option><option value="Airtime + Data">Airtime + Data Combo</option></select>
 <select id="sCountry"><option value="">Select Country</option></select>
@@ -84,46 +62,142 @@ button.success{background:#1a9e4b;color:#fff}
 <button class="secondary" onclick="closeModal('sellModal')">Cancel</button>
 </div></div>
 
-<div id="ordersModal" class="modal" onclick="if(event.target===this)closeModal('ordersModal')"><div class="box">
+<div id="ordersModal" class="modal"><div class="box">
 <h2>My Top-ups / Orders</h2><div id="ordersList" style="text-align:left"></div>
 <button class="secondary" onclick="closeModal('ordersModal')">Close</button>
 </div></div>
 
 <div id="successModal" class="modal"><div class="box">
-<div class="bigcheck">✅</div>
+<div style="font-size:60px">✅</div>
 <h2 style="color:#1a9e4b;margin:0">Payment Successful!</h2>
-<p id="successText" class="small" style="font-size:15px;color:#222"></p>
-<p class="small">Your top-up has been sent successfully.</p>
+<p id="successText" class="small"></p>
 <button class="success" onclick="closeSuccess()">Done - Successful ✅</button>
 <button class="secondary" onclick="viewOrdersFromSuccess()">View My Orders</button>
 </div></div>
 
-<script src="https://sdk.minepi.com/pi-sdk.js" async></script>
 <script>
-// ALL COUNTRIES - INCLUDING ALL AFTER SERBIA TO ZIMBABWE
-var COUNTRIES = ["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
+var COUNTRIES=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
 
-var currentUser=null, selected=null, forOther=false;
-var products=[
-{id:1,title:"5GB Data - 30 Days",type:"Data",country:"Zimbabwe",network:"Econet",value:"5GB",price:2.5,desc:"Instant delivery • Valid 30 days"},
-{id:2,title:"$5 Airtime",type:"Airtime",country:"Zimbabwe",network:"Econet",value:"$5",price:1.8,desc:"Instant top-up • For you or someone else"},
-{id:3,title:"10GB Data - 30 Days",type:"Data",country:"Zimbabwe",network:"NetOne",value:"10GB",price:3.2,desc:"Instant"},
-{id:4,title:"2GB Data - 7 Days",type:"Data",country:"South Africa",network:"MTN",value:"2GB",price:1.5,desc:"Instant"},
-{id:5,title:"$10 Airtime",type:"Airtime",country:"Nigeria",network:"Airtel",value:"$10",price:3.0,desc:"Instant"},
-{id:6,title:"5GB Data",type:"Data",country:"Kenya",network:"Safaricom",value:"5GB",price:2.2,desc:"Instant"},
-{id:7,title:"10GB Data",type:"Data",country:"Nigeria",network:"Glo",value:"10GB",price:2.8,desc:"30 days"},
-{id:8,title:"1GB Data",type:"Data",country:"South Africa",network:"Vodacom",value:"1GB",price:0.9,desc:"Instant"},
-{id:9,title:"$15 Airtime",type:"Airtime",country:"United States",network:"T-Mobile",value:"$15",price:4.5,desc:"Instant"},
-{id:10,title:"$3 Airtime",type:"Airtime",country:"Zimbabwe",network:"Telecel",value:"$3",price:1.1,desc:"Instant"},
-{id:11,title:"10GB Data",type:"Data",country:"China",network:"China Mobile",value:"10GB",price:3.5,desc:"Instant"},
-{id:12,title:"$10 Airtime",type:"Airtime",country:"Ghana",network:"MTN",value:"$10",price:2.9,desc:"Instant"}
-];
+var currentUser=null;
+var selected=null;
 var orders=[];
-function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},3500);}
-function openModal(id){document.getElementById(id).classList.add('open');}
-function closeModal(id){document.getElementById(id).classList.remove('open');}
-function setTab(m){document.getElementById('tabBuy').className=m==='buy'?'':'secondary';document.getElementById('tabSell').className=m==='sell'?'':'secondary';if(m==='sell')openModal('sellModal');}
-function setForOther(v){forOther=v;document.getElementById('forMeBtn').className=v?'secondary':'active';document.getElementById('forOtherBtn').className=v?'active':'secondary';}
-function render(){
-var c=document.getElementById('fCountry').value,n=document.getElementById('fNetwork').value,t=document.getElementById('fType').value,q=document.getElementById('search').value.toLowerCase();
-var f=products.filter(function(p){return (!c||p.country===c
+var products=[
+{id:1,title:"5GB Data - 30 Days",type:"Data",country:"Zimbabwe",network:"Econet",value:"5GB",price:2.5,desc:"Instant delivery"},
+{id:2,title:"$5 Airtime",type:"Airtime",country:"Zimbabwe",network:"Econet",value:"$5",price:1.8,desc:"Instant top-up"},
+{id:3,title:"10GB Data",type:"Data",country:"Zimbabwe",network:"NetOne",value:"10GB",price:3.2,desc:"Instant"},
+{id:4,title:"2GB Data",type:"Data",country:"South Africa",network:"MTN",value:"2GB",price:1.5,desc:"Instant"},
+{id:5,title:"$10 Airtime",type:"Airtime",country:"Nigeria",network:"Airtel",value:"$10",price:3,desc:"Instant"},
+{id:6,title:"5GB Data",type:"Data",country:"Kenya",network:"Safaricom",value:"5GB",price:2.2,desc:"Instant"},
+{id:7,title:"$15 Airtime",type:"Airtime",country:"United States",network:"T-Mobile",value:"$15",price:4.5,desc:"Instant"},
+{id:8,title:"$10 Airtime",type:"Airtime",country:"Ghana",network:"MTN",value:"$10",price:2.9,desc:"Instant"}
+];
+
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},3000);}
+
+window.openModal=function(id){document.getElementById(id).classList.add("open");};
+window.closeModal=function(id){document.getElementById(id).classList.remove("open");};
+
+window.setTab=function(m){
+document.getElementById("tabBuy").className=m==="buy"?"":"secondary";
+document.getElementById("tabSell").className=m==="sell"?"":"secondary";
+if(m==="sell"){document.getElementById("sellModal").classList.add("open");}
+};
+
+window.setForOther=function(v){
+document.getElementById("forMeBtn").className=v?"secondary":"active";
+document.getElementById("forOtherBtn").className=v?"active":"secondary";
+};
+
+window.render=function(){
+var c=document.getElementById("fCountry").value;
+var n=document.getElementById("fNetwork").value;
+var t=document.getElementById("fType").value;
+var q=document.getElementById("search").value.toLowerCase();
+var out="";
+var count=0;
+for(var i=0;i<products.length;i++){
+var p=products[i];
+if(c&&p.country!==c)continue;
+if(n&&p.network!==n)continue;
+if(t&&p.type!==t&&p.type.indexOf(t)===-1)continue;
+if(q&&p.title.toLowerCase().indexOf(q)===-1&&p.country.toLowerCase().indexOf(q)===-1)continue;
+count++;
+out+='<div class="card"><span class="badge">'+p.type+'</span><span class="badge">'+p.country+'</span><span class="badge">'+p.network+'</span><h3>'+p.title+'</h3><p class="small">Value: <b>'+p.value+'</b><br>'+p.desc+'</p><p class="price">'+p.price+' Pi</p><button onclick="openBuy('+p.id+')">Buy / Send Top-up ⚡</button></div>';
+}
+document.getElementById("count").textContent="("+count+" offers)";
+document.getElementById("list").innerHTML=out||"<p>No offers yet. Be the first to list.</p>";
+};
+
+window.openBuy=function(id){
+for(var i=0;i<products.length;i++){if(products[i].id===id){selected=products[i];break;}}
+document.getElementById("bTitle").textContent=selected.title;
+document.getElementById("bDesc").textContent=selected.country+" • "+selected.network+" • "+selected.desc;
+document.getElementById("bPrice").textContent=selected.price+" Pi";
+document.getElementById("buyModal").classList.add("open");
+};
+
+window.doLogin=function(){
+currentUser={username:"demo_user"};
+document.getElementById("userInfo").textContent="Logged in as @demo_user - Open in Pi Browser for real login";
+document.getElementById("loginBtn").textContent="Logged in ✅";
+toast("Logged in ✅");
+};
+
+window.doAdd=function(){
+var co=document.getElementById("sCountry").value;
+var ti=document.getElementById("sTitle").value.trim();
+var pr=parseFloat(document.getElementById("sPrice").value);
+if(!co){toast("Please select Country");return;}
+if(!ti||!pr){toast("Enter title and price");return;}
+products.unshift({id:Date.now(),title:ti,type:document.getElementById("sType").value,country:co,network:document.getElementById("sNetwork").value,value:document.getElementById("sValue").value||ti,price:pr,desc:document.getElementById("sDesc").value||"Instant"});
+window.render();
+window.closeModal("sellModal");
+toast("Listed for "+co+" ✅");
+document.getElementById("sTitle").value="";
+document.getElementById("sValue").value="";
+document.getElementById("sPrice").value="";
+document.getElementById("sDesc").value="";
+};
+
+window.doPay=function(){
+if(!currentUser){toast("Please Login with Pi first");return;}
+var ph=document.getElementById("phone").value.trim();
+if(ph.length<7){toast("Enter valid phone number");return;}
+if(!document.getElementById("confirmCheck").checked){toast("Please tick confirm checkbox");return;}
+if(!selected){toast("Select an offer first");return;}
+orders.unshift({title:selected.title,country:selected.country,network:selected.network,price:selected.price,phone:ph,date:new Date().toLocaleString()});
+window.closeModal("buyModal");
+document.getElementById("successText").innerHTML="<b>"+selected.title+"</b><br>"+selected.country+" • "+selected.network+"<br>To: <b>"+ph+"</b><br>Amount: <b>"+selected.price+" Pi</b>";
+window.openModal("successModal");
+document.getElementById("phone").value="";
+document.getElementById("rname").value="";
+document.getElementById("confirmCheck").checked=false;
+};
+
+window.closeSuccess=function(){window.closeModal("successModal");toast("Successful ✅");};
+window.viewOrdersFromSuccess=function(){window.closeModal("successModal");window.openOrders();};
+
+window.openOrders=function(){
+var el=document.getElementById("ordersList");
+if(orders.length===0){el.innerHTML="<p>No top-ups yet.</p>";}
+else{
+var h="";
+for(var i=0;i<orders.length;i++){var o=orders[i];h+="<div style='background:#f6f2ff;padding:10px;border-radius:10px;margin-bottom:8px'><b>"+o.title+"</b><br>"+o.country+" • "+o.network+"<br>To: "+o.phone+"<br>Price: "+o.price+" Pi<br><span class='small'>"+o.date+" • ✅ Successful</span></div>";}
+el.innerHTML=h;
+}
+window.openModal("ordersModal");
+};
+
+// Fill countries - this MUST run before render
+(function(){
+var fc=document.getElementById("fCountry");
+var sc=document.getElementById("sCountry");
+for(var i=0;i<COUNTRIES.length;i++){
+var o1=document.createElement("option");o1.value=COUNTRIES[i];o1.textContent=COUNTRIES[i];fc.appendChild(o1);
+var o2=document.createElement("option");o2.value=COUNTRIES[i];o2.textContent=COUNTRIES[i];sc.appendChild(o2);
+}
+window.render();
+})();
+</script>
+</body>
+</html>
