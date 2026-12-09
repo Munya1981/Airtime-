@@ -1,75 +1,96 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Global Airtime Marketplace</title>
-<style>
-body{font-family:Arial;margin:0;background:#f6f2ff}
-.pi-bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;opacity:.12}
-.pi-bg img{width:320px;height:320px}
-header{position:relative;z-index:1;background:#6a1b9a;color:#fff;padding:16px;text-align:center}
-header img.pi-logo{width:85px;height:85px;background:#fff;border-radius:50%;padding:8px}
-.wrap{position:relative;z-index:1;max-width:900px;margin:auto;padding:12px}
-label{font-weight:bold;font-size:13px}
-input,select,button{padding:14px;border-radius:12px;border:1px solid #ddd;width:100%;font-size:16px;margin-bottom:8px;box-sizing:border-box}
-button{background:#6a1b9a;color:#fff;font-weight:bold;cursor:pointer}
-button.w{background:#fff;color:#6a1b9a;border:2px solid #6a1b9a}
-.card{background:#fff;padding:14px;border-radius:14px;margin-bottom:10px}
-.m{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:12px;z-index:99}
-.m.on{display:flex}.b{background:#fff;padding:18px;border-radius:16px;width:100%;max-width:440px;max-height:92vh;overflow:auto}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:20px;display:none;z-index:100}
-</style>
-</head><body>
-<div class="pi-bg"><img src="https://cryptologos.cc/logos/pi-network-pi-logo.png?v=040" alt=""></div>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f6f2ff}header{background:#6a1b9a;color:#fff;padding:18px;text-align:center}.wrap{max-width:1000px;margin:auto;padding:12px}input,select,textarea,button{padding:13px;border-radius:12px;border:1px solid #ddd;width:100%;font-size:15px;margin-bottom:8px}button{background:#6a1b9a;color:#fff;border:none;font-weight:bold;cursor:pointer}button.secondary{background:#fff;color:#6a1b9a;border:2px solid #6a1b9a}button.success{background:#1a9e4b}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.card{background:#fff;border-radius:14px;padding:14px}.price{font-weight:bold;font-size:20px;color:#6a1b9a}.badge{display:inline-block;background:#e8d5f5;padding:4px 9px;border-radius:20px;font-size:12px;margin:2px}.stock{font-size:13px;color:#1a9e4b;font-weight:bold}.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:12px;z-index:99}.modal.open{display:flex}.box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:480px;max-height:92vh;overflow:auto;text-align:center}.box input,.box select,.box textarea{text-align:left}.small{font-size:13px;color:#555}.steps{background:#fff;padding:12px;border-radius:12px;font-size:13px;margin:10px 0}.row{display:flex;gap:8px}.row>*{flex:1}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:20px;display:none;z-index:999}.toggle{display:flex;gap:8px}.toggle button{flex:1}.toggle button.active{background:#2e0a4a}.calc{background:#f6f2ff;padding:10px;border-radius:10px;font-size:13px;text-align:left;margin-bottom:8px}</style>
+</head>
+<body>
 <div id="toast"></div>
-<div id="jscheck" style="background:yellow;padding:10px;text-align:center;font-weight:bold;position:relative;z-index:2">⏳ JS LOADING...</div>
 <header>
-<img class="pi-logo" src="https://cryptologos.cc/logos/pi-network-pi-logo.png?v=040" alt="Pi Network Logo">
-<h1>🌍 Global Airtime Marketplace</h1><p>Buy & sell airtime & data bundles with Pi. Send top-up to anyone.</p>
-<button onclick="login()">Login with Pi</button><div id="user"></div></header>
+<h1>🌍 Global Airtime Marketplace</h1>
+<p>Buy and sell airtime and data bundles, send top-ups to others using Pi.</p>
+<p>💜 Pay with Pi ONLY • ⚡ Instant Top-up • 👥 Send to Anyone</p>
+<button id="loginBtn" onclick="doLogin()" style="max-width:280px;background:#fff;color:#6a1b9a">Login with Pi</button>
+<div id="userInfo" style="font-size:13px;margin-top:6px"></div>
+</header>
+
 <div class="wrap">
-<label>Country</label>
-<select id="fc" onchange="onCountryChange()"><option value="">All Countries</option></select>
-<label>Network / Subscriber</label>
-<select id="fn" onchange="render()"><option value="">All Networks</option></select>
-<input id="q" oninput="render()" placeholder="Search...">
-<button onclick="openM('sellM')">+ List Airtime / Bundle for Sale</button>
-<button class="w" onclick="openOrders()">My Top-ups / Orders</button>
-<div id="list"></div>
-<p style="text-align:center;font-size:13px"><a href="/privacy.html">Privacy</a> • <a href="/terms.html">Terms</a></p>
+<div class="toggle">
+<button id="tabBuy" onclick="setTab('buy')">Buy Airtime / Data</button>
+<button id="tabSell" class="secondary" onclick="setTab('sell')">Sell Airtime / Data</button>
 </div>
-<div id="buyM" class="m"><div class="b"><h2 id="bt"></h2><p id="bp"></p><p id="bn"></p>
-<input id="phone" placeholder="+263 77 123 4567"><input id="rname" placeholder="Recipient name">
-<label><input type="checkbox" id="chk" style="width:auto"> I confirm number is correct</label>
-<button onclick="pay()">Pay with Pi - Send Top-up ⚡</button>
-<button class="w" onclick="closeM('buyM')">Close</button></div></div>
-<div id="sellM" class="m"><div class="b"><h2>List Airtime / Data</h2>
-<label>Country</label><select id="scountry" onchange="fillSellNetworks()" required><option value="">Select Country</option></select>
-<label>Network / Subscriber</label><select id="snetwork" required><option value="">Select Network</option></select>
-<input id="st" placeholder="e.g. 5GB Data - 30 Days"><input id="sp" type="number" placeholder="Price in Pi e.g. 2.5">
-<button onclick="add()">List Offer ✅</button>
-<button class="w" onclick="closeM('sellM')">Cancel</button></div></div>
-<div id="ordersM" class="m"><div class="b"><h2>My Top-ups</h2><div id="ol"></div><button class="w" onclick="closeM('ordersM')">Close</button></div></div>
+<div class="row">
+<select id="fCountry" onchange="onFilterCountry()"><option value="">All Countries</option></select>
+<select id="fNetwork" onchange="render()"><option value="">All Networks</option></select>
+<select id="fType" onchange="render()"><option value="">Airtime + Data</option><option value="Airtime">Airtime Only</option><option value="Data">Data Only</option></select>
+</div>
+<input id="search" oninput="render()" placeholder="Search e.g. 5GB, $5 Airtime...">
+<div class="row">
+<button onclick="openModal('sellModal')">+ List Airtime / Bundle for Sale</button>
+<button class="secondary" onclick="openOrders()">My Top-ups / Orders</button>
+</div>
+<h3>Available Offers <span id="count" class="small"></span></h3>
+<div id="list" class="grid"></div>
+<div class="steps"><b>For Bulk Sellers / Hoarders:</b><br>1. Buy bulk e.g. $10,000 airtime in your country<br>2. List it here once - choose unit $1 / $5 / $10<br>3. Add your markup - system shows your profit<br>4. Buyers buy per unit - your stock goes down automatically until sold out.</div>
+<p class="small" style="text-align:center"><a href="/privacy.html">Privacy Policy</a> • <a href="/terms.html">Terms of Service</a></p>
+</div>
+
+<div id="buyModal" class="modal"><div class="box">
+<h2 id="bTitle"></h2><p id="bDesc" class="small"></p><p class="price" id="bPrice"></p>
+<p id="bStock" class="stock"></p>
+<label class="small">Quantity - How many units?</label>
+<div class="row"><button class="secondary" type="button" onclick="changeQty(-1)">-</button><input id="qty" type="number" value="1" min="1" oninput="updateTotal()" style="text-align:center"><button class="secondary" type="button" onclick="changeQty(1)">+</button></div>
+<p id="totalPrice" class="price"></p>
+<div class="toggle"><button id="forMeBtn" class="active" onclick="setForOther(false)">For Me</button><button id="forOtherBtn" class="secondary" onclick="setForOther(true)">For Someone Else</button></div>
+<label class="small">Recipient Phone Number</label><input id="phone" placeholder="e.g. +263 77 123 4567">
+<label class="small">Recipient Name (optional)</label><input id="rname" placeholder="e.g. Mum in Harare">
+<label style="display:block;text-align:left;margin:8px 0"><input type="checkbox" id="confirmCheck" style="width:auto"> I confirm this number & network are correct.</label>
+<button onclick="doPay()">Pay with Pi - Send Top-up ⚡</button>
+<button class="secondary" onclick="closeModal('buyModal')">Close</button>
+</div></div>
+
+<!-- FIXED SELL PORTION - BULK HOARDING -->
+<div id="sellModal" class="modal"><div class="box">
+<h2>List Airtime / Data for Sale</h2>
+<p class="small" style="text-align:left">Sell bulk airtime per single unit. Example: $10,000 bulk = 1000 x $10 units.</p>
+<select id="sType" onchange="calcBulk()"><option value="Airtime">Airtime</option><option value="Data">Data Bundle</option><option value="Airtime + Data">Airtime + Data Combo</option></select>
+<label class="small">Country</label>
+<select id="sCountry" onchange="onSellCountry()"><option value="">Select Country</option></select>
+<label class="small">Network / Subscriber</label>
+<select id="sNetwork"><option value="">Select Network - First Select Country</option></select>
+
+<label class="small">Offer Title</label>
+<input id="sTitle" placeholder="e.g. $5 Airtime - Econet">
+
+<label class="small">💰 Total Bulk Stock You Bought (USD)</label>
+<input id="sBulk" type="number" placeholder="e.g. 10000" value="10000" oninput="calcBulk()">
+
+<label class="small">📦 Sell Per Unit - Denomination</label>
+<select id="sUnit" onchange="calcBulk()"><option value="1">$1 per unit</option><option value="2">$2 per unit</option><option value="5" selected>$5 per unit</option><option value="10">$10 per unit</option><option value="20">$20 per unit</option><option value="50">$50 per unit</option></select>
+
+<label class="small">💜 Price Per Unit in Pi (with your markup)</label>
+<input id="sPrice" type="number" step="0.01" placeholder="e.g. 2.5" oninput="calcBulk()">
+
+<div class="calc" id="bulkCalc">Enter bulk + price to see profit</div>
+
+<input id="sValue" type="hidden">
+<textarea id="sDesc" placeholder="Validity, delivery time e.g. Instant, 30 days"></textarea>
+<button onclick="doAdd()">List Bulk Offer ✅</button>
+<button class="secondary" onclick="closeModal('sellModal')">Cancel</button>
+</div></div>
+
+<div id="ordersModal" class="modal"><div class="box">
+<h2>My Top-ups / Orders</h2><div id="ordersList" style="text-align:left"></div>
+<button class="secondary" onclick="closeModal('ordersModal')">Close</button>
+</div></div>
+
+<div id="successModal" class="modal"><div class="box">
+<div style="font-size:60px">✅</div>
+<h2 style="color:#1a9e4b;margin:0">Payment Successful!</h2>
+<p id="successText" class="small"></p>
+<button class="success" onclick="closeSuccess()">Done - Successful ✅</button>
+<button class="secondary" onclick="viewOrdersFromSuccess()">View My Orders</button>
+</div></div>
+
 <script>
 var COUNTRIES=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
-var NETWORKS={"Zimbabwe":["Econet","NetOne","Telecel"],"South Africa":["MTN","Vodacom","Cell C","Telkom"],"Nigeria":["MTN","Airtel","Glo","9mobile"],"Ghana":["MTN","Telecel","AirtelTigo"],"Kenya":["Safaricom","Airtel","Telkom"],"United States":["T-Mobile","AT&T","Verizon","Mint Mobile"],"United Kingdom":["EE","O2","Vodafone","Three"],"India":["Jio","Airtel","Vi","BSNL"],"Pakistan":["Jazz","Telenor","Zong","Ufone"],"Bangladesh":["Grameenphone","Robi","Banglalink"],"Philippines":["Globe","Smart","DITO"],"Indonesia":["Telkomsel","Indosat","XL Axiata"],"Tanzania":["Vodacom","Airtel","Tigo","Halotel"],"Uganda":["MTN","Airtel"],"Zambia":["MTN","Airtel","Zamtel"],"Malawi":["Airtel","TNM"],"Mozambique":["Vodacom","Movitel","Tmcel"],"Botswana":["Mascom","Orange","BTC"],"Namibia":["MTC","TN Mobile"],"Lesotho":["Econet","Vodacom"],"Eswatini":["MTN Eswatini"],"Ethiopia":["Ethio Telecom","Safaricom Ethiopia"],"Egypt":["Vodafone Egypt","Orange Egypt","Etisalat Egypt","WE"],"Morocco":["Maroc Telecom","Orange Morocco","Inwi"],"Algeria":["Mobilis","Djezzy","Ooredoo"],"Tunisia":["Ooredoo Tunisia","Orange Tunisia","Tunisie Telecom"],"Cameroon":["MTN Cameroon","Orange Cameroon","Nexttel"],"Senegal":["Orange Senegal","Free Senegal","Expresso"],"Mali":["Orange Mali","Malitel"],"Ivory Coast":["Orange","MTN","Moov"],"Congo":["Airtel Congo","MTN Congo"],"Angola":["Unitel","Movicel","Africell"],"Rwanda":["MTN Rwanda","Airtel Rwanda"],"Brazil":["Vivo","Claro","TIM"],"Mexico":["Telcel","Movistar","AT&T Mexico"],"Argentina":["Personal","Movistar","Claro"],"Colombia":["Claro","Movistar","Tigo"],"Peru":["Movistar","Claro","Entel"],"Chile":["Entel","Movistar","Claro"],"Venezuela":["Movistar","Digitel","Movilnet"],"Germany":["Telekom","Vodafone","O2"],"France":["Orange","SFR","Bouygues","Free"],"Spain":["Movistar","Orange","Vodafone"],"Italy":["TIM","Vodafone","WindTre"],"Netherlands":["KPN","VodafoneZiggo","Odido"],"Canada":["Rogers","Bell","Telus"],"Australia":["Telstra","Optus","Vodafone AU"],"China":["China Mobile","China Unicom","China Telecom"],"Japan":["NTT Docomo","au","SoftBank"],"South Korea":["SK Telecom","KT","LG U+"],"Russia":["MTS","Beeline","MegaFon","Tele2"],"Turkey":["Turkcell","Vodafone Turkey","Turk Telekom"],"Saudi Arabia":["STC","Mobily","Zain"],"United Arab Emirates":["Etisalat","du"],"Israel":["Cellcom","Partner","Pelephone"],"Iran":["Hamrah Aval","Irancell"],"Iraq":["Zain Iraq","Asiacell","Korek"],"Jordan":["Zain Jordan","Orange Jordan","Umniah"],"Lebanon":["Alfa","Touch"],"Nepal":["NTC","Ncell"],"Sri Lanka":["Dialog","Mobitel","Hutch"],"Myanmar":["MPT","Ooredoo Myanmar","Atom"],"Thailand":["AIS","TrueMove H","DTAC"],"Vietnam":["Viettel","Vinaphone","Mobifone"],"Malaysia":["CelcomDigi","Maxis","U Mobile"],"Singapore":["Singtel","StarHub","M1"],"New Zealand":["Spark","One NZ","2degrees"],"Jamaica":["Digicel","Flow"],"Trinidad and Tobago":["Digicel","bMobile"],"Haiti":["Digicel Haiti","Natcom"],"Dominican Republic":["Claro","Altice","Viva"],"Guatemala":["Claro","Tigo"],"Honduras":["Tigo","Claro"],"El Salvador":["Tigo","Claro"],"Ecuador":["Claro","Movistar","CNT"],"Bolivia":["Entel","Tigo","Viva"],"Paraguay":["Tigo","Personal","Claro"],"Uruguay":["Antel","Movistar","Claro"],"Guyana":["GTT","Digicel"],"Somalia":["Hormuud","Somtel","Golis"],"Sudan":["Zain Sudan","MTN Sudan","Sudani"],"South Sudan":["MTN South Sudan","Zain","Digitel"],"Chad":["Airtel Chad","Moov Chad"],"Niger":["Airtel Niger","Moov Niger","Zamani"],"Burkina Faso":["Orange Burkina","Moov Africa","Telecel"],"Benin":["MTN Benin","Moov Africa Benin","Celtiis"],"Togo":["Togocom","Moov Africa Togo"],"Sierra Leone":["Orange Sierra Leone","Africell"],"Liberia":["Lonestar Cell MTN","Orange Liberia"],"Guinea":["Orange Guinea","MTN Guinea"],"Gambia":["Africell Gambia","QCell"],"Madagascar":["Orange Madagascar","Airtel Madagascar","Telma"],"Mauritius":["my.t","Emtel","MTML"],"Seychelles":["Cable & Wireless","Airtel Seychelles"],"Fiji":["Vodafone Fiji","Digicel Fiji"],"Papua New Guinea":["Digicel PNG","Telikom PNG","Vodafone PNG"],"Samoa":["Digicel Samoa","Vodafone Samoa"],"Tonga":["Digicel Tonga","TCC"],"Vanuatu":["Digicel Vanuatu","Vodafone Vanuatu"],"Solomon Islands":["Our Telekom","Breeze"],"Kiribati":["ATHKL","Vodafone Kiribati"],"Ukraine":["Kyivstar","Vodafone Ukraine","lifecell"],"Poland":["Orange Poland","Play","Plus","T-Mobile PL"],"Portugal":["MEO","NOS","Vodafone PT"],"Greece":["Cosmote","Vodafone GR","Nova"],"Hungary":["Telekom HU","Yettel","One"],"Romania":["Orange Romania","Vodafone RO","Digi"],"Czech Republic":["O2 CZ","T-Mobile CZ","Vodafone CZ"],"Austria":["A1","Magenta","Drei"],"Belgium":["Proximus","Orange Belgium","BASE"],"Sweden":["Telia","Tele2","Telenor SE"],"Norway":["Telenor Norway","Telia Norway"],"Denmark":["TDC","Telenor DK","3"],"Finland":["Elisa","Telia Finland","DNA"],"Ireland":["Vodafone Ireland","Three Ireland","Eir"],"Switzerland":["Swisscom","Sunrise","Salt"],"Georgia":["Magti","Geocell","Beeline Georgia"],"Armenia":["Viva-MTS","Team Telecom","Ucom"],"Azerbaijan":["Azercell","Bakcell","Nar"],"Kazakhstan":["Kcell","Beeline KZ","Tele2 KZ"],"Uzbekistan":["Ucell","Beeline UZ","UMS"],"Kyrgyzstan":["MegaCom","Beeline KG","O!"],"Tajikistan":["Tcell","Babilon","Megafon TJ"],"Turkmenistan":["Altyn Asyr"],"Mongolia":["Mobicom","Unitel","Skytel"],"Cambodia":["Smart","Cellcard","Metfone"],"Laos":["Lao Telecom","Unitel","ETL"],"Brunei":["DST","Progresif","Imagine"],"Oman":["Omantel","Ooredoo Oman"],"Kuwait":["Zain Kuwait","STC Kuwait","Ooredoo Kuwait"],"Bahrain":["Batelco","Zain Bahrain","STC Bahrain"],"Qatar":["Ooredoo Qatar","Vodafone Qatar"],"Yemen":["Yemen Mobile","Sabafon","MTN Yemen"],"Syria":["Syriatel","MTN Syria"],"Afghanistan":["Roshan","MTN Afghanistan","Etisalat AF","AWCC"],"Libya":["Libyana","Almadar"],"Eritrea":["EriTel"],"Djibouti":["Djibouti Telecom"],"Comoros":["Comores Telecom","Telco"],"Cape Verde":["CV Movel","Unitel T+"],"Sao Tome and Principe":["CST"],"Equatorial Guinea":["GETESA","Muni"],"Central African Republic":["Orange CAR","Telecel CAR"],"Belize":["Digi Belize","Smart Belize"],"Barbados":["Flow Barbados","Digicel Barbados"],"Bahamas":["BTC","Aliv"],"Cuba":["ETECSA"],"Panama":["+Movil","Tigo Panama","Claro Panama"],"Costa Rica":["Kolbi","Claro CR","Liberty"],"Nicaragua":["Claro Nicaragua","Tigo Nicaragua"],"Belarus":["A1 Belarus","MTS Belarus","life:)"]};
-function getNetworks(c){if(NETWORKS[c])return NETWORKS[c];return ["MTN","Airtel","Vodafone","Orange","Local Network"];}
-function fillSelect(id,list,first){var s=document.getElementById(id);s.innerHTML="";var o=document.createElement('option');o.value="";o.textContent=first;s.appendChild(o);for(var i=0;i<list.length;i++){var x=document.createElement('option');x.value=list[i];x.textContent=list[i];s.appendChild(x);}}
-var fc=document.getElementById('fc'),sc=document.getElementById('scountry');
-fillSelect('fc',COUNTRIES,"All Countries");fillSelect('scountry',COUNTRIES,"Select Country");fillSelect('fn',[],"All Networks");fillSelect('snetwork',[],"Select Network");
-function onCountryChange(){var c=fc.value;if(c){fillSelect('fn',getNetworks(c),"All Networks - "+c);}else{fillSelect('fn',[],"All Networks");}render();}
-function fillSellNetworks(){var c=sc.value;fillSelect('snetwork',c?getNetworks(c):[],c?"Select Network - "+c:"Select Network");}
-var user=null,sel=null;
-var products=[{id:1,t:"5GB Data - 30 Days",p:2.5,c:"Zimbabwe",n:"Econet"},{id:2,t:"$5 Airtime",p:1.8,c:"Zimbabwe",n:"NetOne"},{id:3,t:"MTN 2GB Data",p:1.5,c:"South Africa",n:"MTN"},{id:4,t:"Airtel $10 Airtime",p:3.0,c:"Nigeria",n:"Airtel"},{id:5,t:"T-Mobile $15 Airtime",p:4.5,c:"United States",n:"T-Mobile"},{id:6,t:"MTN $10 Airtime",p:2.9,c:"Ghana",n:"MTN"},{id:7,t:"Safaricom 5GB Data",p:2.2,c:"Kenya",n:"Safaricom"},{id:8,t:"Econet 10GB Data",p:4.0,c:"Zimbabwe",n:"Econet"}];
-var orders=[];
-function toast(m){var e=document.getElementById('toast');e.textContent=m;e.style.display='block';setTimeout(function(){e.style.display='none'},3000);}
-function openM(id){document.getElementById(id).classList.add('on');}
-function closeM(id){document.getElementById(id).classList.remove('on');}
-function render(){var c=fc.value,n=document.getElementById('fn').value,q=document.getElementById('q').value.toLowerCase(),h="";for(var i=0;i<products.length;i++){var pr=products[i];if(c&&pr.c!==c)continue;if(n&&pr.n!==n)continue;if(pr.t.toLowerCase().indexOf(q)===-1&&pr.n.toLowerCase().indexOf(q)===-1)continue;h+='<div class="card"><h3>'+pr.t+'</h3><p>'+pr.c+' • '+pr.n+' • '+pr.p+' Pi</p><button onclick="buy('+pr.id+')">Buy / Send Top-up ⚡</button></div>';}document.getElementById('list').innerHTML=h||"<p>No offers for this Country / Network yet. Be first to list.</p>";}
-function buy(id){for(var i=0;i<products.length;i++)if(products[i].id===id)sel=products[i];document.getElementById('bt').textContent=sel.t;document.getElementById('bp').textContent=sel.p+" Pi";document.getElementById('bn').textContent=sel.c+" - "+sel.n;openM('buyM');}
-function login(){user={u:"demo"};document.getElementById('user').textContent="Logged in @demo_user - Open in Pi Browser for real Pi login";toast("Logged in ✅");}
-function add(){var t=document.getElementById('st').value,pr=parseFloat(document.getElementById('sp').value),co=sc.value,nw=document.getElementById('snetwork').value;if(!co){toast("Select Country first");return;}if(!nw){toast("Select Network first");return;}if(!t||!pr){toast("Enter title + price");return;}products.unshift({id:Date.now(),t:t,p:pr,c:co,n:nw});render();closeM('sellM');toast("Listed ✅ "+t+" for "+co+" - "+nw);}
-function pay(){var ph=document.getElementById('phone').value;if(ph.length<7){toast("Enter phone");return;}if(!document.getElementById('chk').checked){toast("Tick confirm");return;}if(!user){toast("Login first");return;}orders.unshift({t:sel.t,ph:ph,n:sel.n});closeM('buyM');toast("Top-up sent to "+ph+" ⚡");openOrders();}
-function openOrders(){document.getElementById('ol').innerHTML=orders.length?orders.map(function(o){return "<p><b>"+o.t+"</b><br>"+o.n+"<br>To: "+o.ph+"</p>"}).join(""):"<p>No top-ups yet</p>";openM('ordersM');}
-document.getElementById('jscheck').textContent="✅ JS IS WORKING - Buttons MUST work now";
-document.getElementById('jscheck').style.background="#90EE90";
-render();
-</script></body></html>
+var NETWORKS={"Zimbabwe":["Econet","NetOne","Telecel"],"South Africa":["MTN","Vodacom","Cell C","Telkom"],"Nigeria":["MTN","Airtel","Glo","9mobile"],"Kenya":["Safaricom","Airtel","Telkom Kenya"],"Ghana":["MTN","Telecel","AirtelTigo"],"Botswana":["Mascom
