@@ -1,11 +1,21 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Global Airtime Marketplace</title>
-<style>body{font-family:Arial;margin:0;background:#f6f2ff}header{background:#6a1b9a;color:#fff;padding:16px;text-align:center}.wrap{max-width:900px;margin:auto;padding:12px}input,select,button{padding:14px;border-radius:12px;border:1px solid #ddd;width:100%;font-size:16px;margin-bottom:8px}button{background:#6a1b9a;color:#fff;font-weight:bold}button.w{background:#fff;color:#6a1b9a;border:2px solid #6a1b9a}.card{background:#fff;padding:14px;border-radius:14px;margin-bottom:10px}.m{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:12px}.m.on{display:flex}.b{background:#fff;padding:18px;border-radius:16px;width:100%;max-width:440px;max-height:92vh;overflow:auto}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:20px;display:none}</style>
+<style>
+body{font-family:Arial;margin:0;background:#f6f2ff}
+/* PI LOGO HOME BACKGROUND */
+body::before{content:"";position:fixed;inset:0;background-image:url('https://cryptologos.cc/logos/pi-network-pi-logo.png?v=040');background-repeat:no-repeat;background-position:center center;background-size:320px;opacity:0.10;pointer-events:none;z-index:0}
+header, .wrap{position:relative;z-index:1}
+header{background:#6a1b9a;color:#fff;padding:16px;text-align:center;background-image:linear-gradient(rgba(106,27,154,0.92),rgba(106,27,154,0.92)),url('https://cryptologos.cc/logos/pi-network-pi-logo.png?v=040');background-repeat:no-repeat;background-position:center;background-size:180px}
+header img.pi-logo{width:90px;height:90px;background:#fff;border-radius:50%;padding:8px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.wrap{max-width:900px;margin:auto;padding:12px}input,select,button{padding:14px;border-radius:12px;border:1px solid #ddd;width:100%;font-size:16px;margin-bottom:8px}button{background:#6a1b9a;color:#fff;font-weight:bold}button.w{background:#fff;color:#6a1b9a;border:2px solid #6a1b9a}.card{background:#fff;padding:14px;border-radius:14px;margin-bottom:10px}.m{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:12px}.m.on{display:flex}.b{background:#fff;padding:18px;border-radius:16px;width:100%;max-width:440px;max-height:92vh;overflow:auto}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:20px;display:none}
+</style>
 </head><body>
 <div id="toast"></div>
-<div id="jscheck" style="background:yellow;padding:10px;text-align:center;font-weight:bold">⏳ JS LOADING...</div>
-<header><h1>🌍 Global Airtime Marketplace</h1><p>Buy & sell airtime & data bundles with Pi. Send top-up to anyone.</p>
+<div id="jscheck" style="background:yellow;padding:10px;text-align:center;font-weight:bold;position:relative;z-index:2">⏳ JS LOADING...</div>
+<header>
+<img class="pi-logo" src="https://cryptologos.cc/logos/pi-network-pi-logo.png?v=040" alt="Pi Network Logo">
+<h1>🌍 Global Airtime Marketplace</h1><p>Buy & sell airtime & data bundles with Pi. Send top-up to anyone.</p>
 <button onclick="login()">Login with Pi</button><div id="user"></div></header>
 <div class="wrap">
 <select id="fc" onchange="render()"><option value="">All Countries</option></select>
@@ -31,18 +41,4 @@ document.getElementById('jscheck').textContent="✅ JS IS WORKING - Buttons MUST
 document.getElementById('jscheck').style.background="#90EE90";
 var COUNTRIES=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
 var fc=document.getElementById('fc'), sc=document.getElementById('scountry');
-for(var i=0;i<COUNTRIES.length;i++){var o=document.createElement('option');o.value=COUNTRIES[i];o.textContent=COUNTRIES[i];fc.appendChild(o);var o2=document.createElement('option');o2.value=COUNTRIES[i];o2.textContent=COUNTRIES[i];sc.appendChild(o2);}
-var user=null, sel=null;
-var products=[{id:1,t:"5GB Data - 30 Days",p:2.5,c:"Zimbabwe"},{id:2,t:"$5 Airtime",p:1.8,c:"Zimbabwe"},{id:3,t:"MTN 2GB Data",p:1.5,c:"South Africa"},{id:4,t:"Airtel $10 Airtime",p:3.0,c:"Nigeria"},{id:5,t:"T-Mobile $15 Airtime",p:4.5,c:"United States"},{id:6,t:"MTN $10 Airtime",p:2.9,c:"Ghana"},{id:7,t:"Safaricom 5GB Data",p:2.2,c:"Kenya"}];
-var orders=[];
-function toast(m){var e=document.getElementById('toast');e.textContent=m;e.style.display='block';setTimeout(function(){e.style.display='none'},3000);}
-function openM(id){document.getElementById(id).classList.add('on');}
-function closeM(id){document.getElementById(id).classList.remove('on');}
-function render(){var c=document.getElementById('fc').value,q=document.getElementById('q').value.toLowerCase(),h="";for(var i=0;i<products.length;i++){var pr=products[i];if(c&&pr.c!==c)continue;if(pr.t.toLowerCase().indexOf(q)===-1)continue;h+='<div class="card"><h3>'+pr.t+'</h3><p>'+pr.c+' • '+pr.p+' Pi</p><button onclick="buy('+pr.id+')">Buy / Send Top-up ⚡</button></div>';}document.getElementById('list').innerHTML=h||"<p>No offers for this country yet. Be first to list.</p>";}
-function buy(id){for(var i=0;i<products.length;i++)if(products[i].id===id)sel=products[i];document.getElementById('bt').textContent=sel.t;document.getElementById('bp').textContent=sel.p+" Pi - "+sel.c;openM('buyM');}
-function login(){user={u:"demo"};document.getElementById('user').textContent="Logged in @demo_user - Open in Pi Browser for real Pi login";toast("Logged in ✅");}
-function add(){var t=document.getElementById('st').value,pr=parseFloat(document.getElementById('sp').value),co=document.getElementById('scountry').value;if(!co){toast("Select Country first");return;}if(!t||!pr){toast("Enter title + price");return;}products.unshift({id:Date.now(),t:t,p:pr,c:co});render();closeM('sellM');toast("Listed ✅ "+t+" for "+co);}
-function pay(){var ph=document.getElementById('phone').value;if(ph.length<7){toast("Enter phone");return;}if(!document.getElementById('chk').checked){toast("Tick confirm");return;}if(!user){toast("Login first");return;}orders.unshift({t:sel.t,ph:ph});closeM('buyM');toast("Top-up sent to "+ph+" ⚡");openOrders();}
-function openOrders(){document.getElementById('ol').innerHTML=orders.length?orders.map(function(o){return "<p><b>"+o.t+"</b><br>To: "+o.ph+"</p>"}).join(""):"<p>No top-ups yet</p>";openM('ordersM');}
-render();
-</script></body></html>
+for(var i=0;i<COUNTRIES.length;i++){var o=document.createElement('option');o.value=COUNTRIES[i];o.textContent=COUNTRIES[i];fc.appendChild(o);var o2=document.createElement('option');o2.value=COUNTRIES[i];o2.textContent
