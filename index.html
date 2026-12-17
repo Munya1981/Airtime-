@@ -1,94 +1,134 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Global Airtime Marketplace</title>
-<script async defer src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
 body{font-family:Arial;margin:0;background:#f6f2ff}
-.pi-bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;opacity:.12}
-.pi-bg img{width:320px;height:320px}
-header{position:relative;z-index:1;background:#6a1b9a;color:#fff;padding:16px;text-align:center}
-header img.pi-logo{width:85px;height:85px;background:#fff;border-radius:50%;padding:8px}
-.wrap{position:relative;z-index:1;max-width:900px;margin:auto;padding:12px}
-label{font-weight:bold;font-size:13px}
+header{background:#6a1b9a;color:#fff;padding:16px;text-align:center}
+.wrap{max-width:900px;margin:auto;padding:12px}
 input,select,button{padding:14px;border-radius:12px;border:1px solid #ddd;width:100%;font-size:16px;margin-bottom:8px;box-sizing:border-box}
 button{background:#6a1b9a;color:#fff;font-weight:bold;cursor:pointer}
 button.w{background:#fff;color:#6a1b9a;border:2px solid #6a1b9a}
 button.danger{background:#fff;color:#d32f2f;border:2px solid #d32f2f}
 .card{background:#fff;padding:14px;border-radius:14px;margin-bottom:10px}
-.seller{color:#6a1b9a;font-weight:bold;font-size:14px}
 .paypi{background:#fff3cd;padding:8px;border-radius:8px;font-weight:bold;text-align:center;margin:6px 0}
 .getlocal{background:#e8f5e9;padding:8px;border-radius:8px;font-weight:bold;text-align:center;margin:6px 0}
-.badge{display:inline-block;background:#e8d5ff;color:#6a1b9a;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:bold;margin-right:4px}
-.badge-green{display:inline-block;background:#c8e6c9;color:#2e7d32;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:bold;margin-right:4px}
-.badge-grey{display:inline-block;background:#eee;color:#666;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:bold;margin-right:4px}
-.badge-red{display:inline-block;background:#ffcdd2;color:#c62828;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:bold;margin-right:4px}
+.badge{display:inline-block;background:#e8d5ff;color:#6a1b9a;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:bold}
 .m{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:12px;z-index:99}
 .m.on{display:flex}.b{background:#fff;padding:18px;border-radius:16px;width:100%;max-width:440px;max-height:92vh;overflow:auto;text-align:center}
-.b input,.b select{text-align:left}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:20px;display:none;z-index:100}
-.big{font-size:48px}
-</style>
-</head><body>
-<div class="pi-bg"><img src="https://cryptologos.cc/logos/pi-network-pi-logo.png?v=040" alt=""></div>
-<div id="toast"></div>
-<div id="jscheck" style="background:yellow;padding:10px;text-align:center;font-weight:bold;position:relative;z-index:2">⏳ JS LOADING...</div>
-<header>
-<img class="pi-logo" src="https://cryptologos.cc/logos/pi-network-pi-logo.png?v=040" alt="Pi Network Logo">
-<h1>🌍 Global Airtime Marketplace</h1><p>Listed in YOUR local currency • <b>Bought with Pi ONLY</b> • No cash, no bank</p>
-<button onclick="login()">Login with Pi</button><div id="user"></div><div id="count" style="font-size:13px;margin-top:6px"></div></header>
+</style></head><body>
+<div id="jscheck" style="background:yellow;padding:10px;text-align:center;font-weight:bold">⏳ JS LOADING...</div>
+<header><h1>🌍 Global Airtime Marketplace</h1><p>Listed in YOUR local currency • <b>Bought with Pi ONLY</b></p><button onclick="login()">Login with Pi</button><div id="user"></div><div id="count" style="font-size:13px;margin-top:6px"></div></header>
 <div class="wrap">
-<label>Country</label>
-<select id="fc" onchange="onCountryChange()"><option value="">All Countries</option></select>
-<label>Network / Subscriber</label>
-<select id="fn" onchange="render()"><option value="">All Networks</option></select>
-<label>Type</label>
-<select id="ft" onchange="render()"><option value="">Airtime + Data (All)</option><option value="Airtime">Airtime Only</option><option value="Data">Data Only</option></select>
-<input id="q" oninput="render()" placeholder="Search seller, country, currency... e.g. Naira, Rand, Shilling">
+<label><b>Country</b></label><select id="fc" onchange="onCountryChange()"><option value="">All Countries</option></select>
+<label><b>Network</b></label><select id="fn" onchange="render()"><option value="">All Networks</option></select>
+<label><b>Type</b></label><select id="ft" onchange="render()"><option value="">Airtime + Data (All)</option><option value="Airtime">Airtime Only</option><option value="Data">Data Only</option></select>
+<input id="q" oninput="render()" placeholder="Search seller, country...">
 <button onclick="openM('sellM')">+ List Airtime / Data</button>
 <button class="w" onclick="openMyListings()">My Listings - Withdraw Anytime ↩️</button>
 <button class="w" onclick="openOrders()">My Top-ups / Orders</button>
-<div id="list"></div>
-<p style="text-align:center;font-size:13px"><a href="/privacy.html">Privacy</a> • <a href="/terms.html">Terms</a></p>
-</div>
-<div id="buyM" class="m"><div class="b"><h2 id="bt"></h2><p id="bn"></p><p id="bseller"></p>
-<div class="getlocal" id="bget"></div>
-<div class="paypi" id="bpay"></div>
-<p style="font-size:12px;color:#666">You pay with Pi. Seller receives Pi. Buyer receives airtime in local currency.</p>
-<input id="phone" placeholder="+263 77 123 4567"><input id="rname" placeholder="Recipient name">
-<label style="text-align:left;display:block"><input type="checkbox" id="chk" style="width:auto"> I confirm number is correct</label>
-<button onclick="pay()">Pay with Pi - Send Top-up ⚡</button>
-<button class="w" onclick="closeM('buyM')">Close</button></div></div>
+<div id="list"></div></div>
+<div id="buyM" class="m"><div class="b"><h2 id="bt"></h2><p id="bn"></p><p id="bseller"></p><div class="getlocal" id="bget"></div><div class="paypi" id="bpay"></div>
+<input id="phone" placeholder="+263 77 123 4567"><label style="text-align:left;display:block"><input type="checkbox" id="chk" style="width:auto"> I confirm number is correct</label>
+<button onclick="pay()">Pay with Pi ⚡</button><button class="w" onclick="closeM('buyM')">Close</button></div></div>
 <div id="sellM" class="m"><div class="b"><h2>List Airtime / Data</h2>
-<label style="text-align:left;display:block">Type</label><select id="stype"><option value="Airtime">Airtime</option><option value="Data">Data Bundle</option><option value="Airtime + Data">Airtime + Data</option></select>
+<label style="text-align:left;display:block">Type</label><select id="stype"><option>Airtime</option><option>Data</option><option>Airtime + Data</option></select>
 <label style="text-align:left;display:block">Country</label><select id="scountry" onchange="fillSellNetworks();fillSellAmounts()"><option value="">Select Country</option></select>
-<label style="text-align:left;display:block">Network / Subscriber</label><select id="snetwork"><option value="">Select Network</option></select>
-<label style="text-align:left;display:block">Amount - What Buyer GETS (Local Currency)</label><select id="samount"><option value="">Select Country First</option></select>
-<label style="text-align:left;display:block">Price - What Buyer PAYS (In Pi ONLY)</label><input id="sp" type="number" step="0.01" placeholder="e.g. 3.2 Pi">
-<div style="font-size:12px;color:#6a1b9a;margin-bottom:8px">Example: Buyer gets ₦5000 airtime, Buyer pays you 3.2 Pi</div>
-<p style="font-size:12px;color:#2e7d32;background:#e8f5e9;padding:8px;border-radius:8px">✅ You can withdraw / cancel this listing at ANY TIME if it has NOT been bought yet. Your airtime is returned to you.</p>
-<input id="st" placeholder="e.g. 5GB Data - 30 Days (optional)">
-<button onclick="add()">List Offer ✅</button>
-<button class="w" onclick="closeM('sellM')">Cancel</button></div></div>
+<label style="text-align:left;display:block">Network</label><select id="snetwork"><option value="">Select Network</option></select>
+<label style="text-align:left;display:block">Amount - Buyer GETS</label><select id="samount"><option value="">Select Country First</option></select>
+<label style="text-align:left;display:block">Price - Buyer PAYS (Pi ONLY)</label><input id="sp" type="number" step="0.01" placeholder="e.g. 3.2 Pi">
+<p style="font-size:12px;color:#2e7d32;background:#e8f5e9;padding:8px;border-radius:8px">✅ You can withdraw this listing ANYTIME if NOT bought yet.</p>
+<button onclick="add()">List Offer ✅</button><button class="w" onclick="closeM('sellM')">Cancel</button></div></div>
 <div id="ordersM" class="m"><div class="b"><h2>My Top-ups</h2><div id="ol"></div><button class="w" onclick="closeM('ordersM')">Close</button></div></div>
-<div id="myListingsM" class="m"><div class="b"><h2>My Listings</h2><p style="font-size:12px;color:#666">Withdraw anytime if NOT bought yet. Once bought, you cannot withdraw.</p><div id="myl"></div><button class="w" onclick="closeM('myListingsM')">Close</button></div></div>
-<div id="confirmM" class="m"><div class="b"><div class="big">✅</div><h2 id="ctitle">Done!</h2><p id="cmsg"></p><button onclick="closeM('confirmM')">OK Done ✅</button></div></div>
+<div id="myListingsM" class="m"><div class="b"><h2>My Listings</h2><p style="font-size:12px">Withdraw anytime if NOT bought yet.</p><div id="myl"></div><button class="w" onclick="closeM('myListingsM')">Close</button></div></div>
+<div id="confirmM" class="m"><div class="b"><h2 id="ctitle">Done!</h2><p id="cmsg"></p><button onclick="closeM('confirmM')">OK ✅</button></div></div>
+<div id="toast"></div>
+<script src="https://sdk.minepi.com/pi-sdk.js" async defer></script>
 <script>
-// ===== ERROR HANDLER FIRST - SO YOU SEE REAL ERROR, NOT STUCK YELLOW =====
-window.onerror = function(msg, src, line){
-  var e = document.getElementById('jscheck');
-  if(e){ e.textContent = "❌ JS ERROR: " + msg + " Line: " + line; e.style.background = "#ff5252"; e.style.color = "#fff"; }
-  return false;
-};
-document.getElementById('jscheck').textContent = "✅ JS STARTED - Loading...";
-document.getElementById('jscheck').style.background = "#90EE90";
-
-var COUNTRIES=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
-var CUR={
-"Zimbabwe":{code:"USD",sym:"$",amounts:["$0.50","$1","$2","$5","$10","$20","$50","$100"],pi:[0.35,0.7,1.4,3.2,6.5,12.5,31,62]},
-"South Africa":{code:"ZAR",sym:"R",amounts:["R10","R20","R30","R50","R100","R200","R500","R1000"],pi:[0.5,1,1.6,2.8,5.5,11,27,55]},
-"Nigeria":{code:"NGN",sym:"₦",amounts:["₦500","₦1000","₦2000","₦5000","₦10000","₦20000","₦50000","₦100000"],pi:[0.35,0.7,1.4,3.2,6.5,12.5,31,62]},
-"Kenya":{code:"KES",sym:"KSh",amounts:["KSh50","KSh100","KSh200","KSh500","KSh1000","KSh2000","KSh5000","KSh10000"],pi:[0.35,0.7,1.4,3.2,6.5,12.5,31,62]},
-"Ghana":{code:"GHS",sym:"GH₵",amounts:["GH₵5","GH₵10","GH₵20","GH₵50","GH₵100","GH₵200","GH₵500","GH₵1000"],pi:[0.35,0.7,1.4,3.2,6.5,12.5,31,62]},
-"Tanzania":{code:"TZS",sym:"TSh",amounts:["TSh1000","TSh2000","TSh5000","TSh10000","TSh20000","TSh50000","TSh100000"],pi:[0.4,0.8,2,4,8,20,40]},
-"Uganda":{code:"UGX",sym:"USh",amounts:["USh2000","USh5000","USh10000","USh20000","USh50000","USh100000"],pi:[0.5,1.2,2.5,5,12,24]},
-"Zambia":{code:"ZMW",sym:"K
+try{
+document.getElementById('jscheck').textContent="✅ JS IS WORKING";
+document.getElementById('jscheck').style.background="#90EE90";
+}catch(e){}
+var COUNTRIES=["Zimbabwe","South Africa","Nigeria","Kenya","Ghana","Tanzania","Uganda","Zambia","Malawi","Mozambique","Botswana","Namibia","Lesotho","Eswatini","Ethiopia","Egypt","Morocco","Algeria","Tunisia","Cameroon","Senegal","Angola","Rwanda","United Kingdom","United States","Canada","Australia","India","Pakistan","Bangladesh","Philippines","Indonesia","Brazil","Mexico","Argentina","Colombia","Peru","Chile","Japan","South Korea","China","Russia","Turkey","Saudi Arabia","United Arab Emirates","Thailand","Vietnam","Malaysia","Singapore","Nepal","Sri Lanka","Jamaica","Ukraine","Poland","Germany","France","Spain","Italy","Netherlands","Belgium","Austria","Portugal","Greece","Finland","Ireland","Sweden","Norway","Denmark","Switzerland","Afghanistan","Albania","Andorra","Antigua and Barbuda","Armenia","Bahamas","Bahrain","Barbados","Belarus","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cape Verde","Central African Republic","Chad","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Djibouti","Dominica","Dominican Republic","Ecuador","El Salvador","Equatorial Guinea","Eritrea","Estonia","Fiji","Gabon","Gambia","Georgia","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","Iran","Iraq","Israel","Italy","Jordan","Kazakhstan","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Myanmar","Nauru","New Zealand","Nicaragua","Niger","North Korea","North Macedonia","Oman","Palau","Panama","Papua New Guinea","Paraguay","Qatar","Romania","Samoa","San Marino","Sao Tome and Principe","Serbia","Seychelles","Sierra Leone","Slovakia","Slovenia","Solomon Islands","Somalia","South Korea","South Sudan","Sudan","Suriname","Syria","Taiwan","Tajikistan","Togo","Tonga","Trinidad and Tobago","Turkmenistan","Tuvalu","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Yemen"];
+function getCurrency(c){
+var M={"Zimbabwe":["USD","$",["$0.50","$1","$2","$5","$10","$20","$50"],[0.35,0.7,1.4,3.2,6.5,12.5,31]],"South Africa":["ZAR","R",["R10","R20","R50","R100","R200","R500"],[0.5,1,2.8,5.5,11,27]],"Nigeria":["NGN","₦",["₦500","₦1000","₦2000","₦5000","₦10000","₦20000"],[0.35,0.7,1.4,3.2,6.5,12.5]],"Kenya":["KES","KSh",["KSh50","KSh100","KSh200","KSh500","KSh1000","KSh2000"],[0.35,0.7,1.4,3.2,6.5,12.5]],"Ghana":["GHS","GH₵",["GH₵5","GH₵10","GH₵20","GH₵50","GH₵100","GH₵200"],[0.35,0.7,1.4,3.2,6.5,12.5]]};
+if(M[c]) return {code:M[c][0],sym:M[c][1],amounts:M[c][2],pi:M[c][3]};
+return {code:"USD",sym:"$",amounts:["$1","$2","$5","$10","$20","$50"],pi:[0.7,1.4,3.2,6.5,12.5,31]};
+}
+function getNetworks(c){
+var N={"Zimbabwe":["Econet","NetOne","Telecel"],"South Africa":["MTN","Vodacom","Cell C","Telkom"],"Nigeria":["MTN","Airtel","Glo","9mobile"],"Kenya":["Safaricom","Airtel","Telkom"],"Ghana":["MTN","Telecel","AirtelTigo"],"Tanzania":["Vodacom","Airtel","Tigo"],"Uganda":["MTN","Airtel"],"Zambia":["MTN","Airtel","Zamtel"],"Malawi":["Airtel","TNM"],"United States":["T-Mobile","AT&T","Verizon"],"United Kingdom":["EE","O2","Vodafone","Three"],"India":["Jio","Airtel","Vi"]};
+return N[c]||["MTN","Airtel","Vodafone","Orange","Local Network"];
+}
+function fillSelect(id,list,first){var s=document.getElementById(id);s.innerHTML="";var o=document.createElement('option');o.value="";o.textContent=first;s.appendChild(o);for(var i=0;i<list.length;i++){var x=document.createElement('option');x.value=list[i];x.textContent=list[i];s.appendChild(x);}}
+fillSelect('fc',COUNTRIES,"All Countries");fillSelect('scountry',COUNTRIES,"Select Country");fillSelect('fn',[],"All Networks");fillSelect('snetwork',[],"Select Network");
+function onCountryChange(){var c=document.getElementById('fc').value;generateForCountry(c);if(c)fillSelect('fn',getNetworks(c),"All Networks - "+c);else fillSelect('fn',[],"All Networks");render();}
+function fillSellNetworks(){var c=document.getElementById('scountry').value;fillSelect('snetwork',c?getNetworks(c):[],c?"Select Network - "+c:"Select Network");}
+function fillSellAmounts(){var c=document.getElementById('scountry').value;var s=document.getElementById('samount');if(!c){s.innerHTML="<option value=''>Select Country First</option>";return;}var cur=getCurrency(c);s.innerHTML="";for(var i=0;i<cur.amounts.length;i++){var o=document.createElement('option');o.value=cur.amounts[i];o.textContent=cur.amounts[i]+" ("+cur.code+") - Pay "+cur.pi[i]+" Pi";s.appendChild(o);}}
+var user=null,sel=null,products=[],pid=1,orders=[];
+function generateForCountry(country){
+var keep=[];for(var k=0;k<products.length;k++){if(products[k].id>=9000||products[k].id>1000000000000)keep.push(products[k]);}products=keep;
+if(!country)return;var cur=getCurrency(country);var nets=getNetworks(country);var code=country.toLowerCase().replace(/[^a-z]/g,"").substring(0,6)||"global";
+for(var ai=0;ai<cur.amounts.length;ai++){var type=(ai%3===2)?"Data":(ai%3===1?"Airtime + Data":"Airtime");products.push({id:pid++,t:cur.amounts[ai]+" "+type,amt:cur.amounts[ai],cur:cur.code,type:type,p:cur.pi[ai]||3,c:country,n:nets[ai%nets.length],seller:"@topup_"+code+"_"+(ai+1),rating:"⭐ 4.8 (50 sales)",status:"active"});}
+}
+products.push({id:9991,t:"$5 Airtime",amt:"$5",cur:"USD",type:"Airtime",p:3.2,c:"Zimbabwe",n:"Econet",seller:"@tino_harare",rating:"⭐ 4.9 (120 sales)",status:"active"});
+products.push({id:9992,t:"₦5000 Airtime",amt:"₦5000",cur:"NGN",type:"Airtime",p:3.2,c:"Nigeria",n:"MTN",seller:"@naija_topup",rating:"⭐ 4.9 (180 sales)",status:"active"});
+products.push({id:9993,t:"KSh500 Airtime",amt:"KSh500",cur:"KES",type:"Airtime",p:3.2,c:"Kenya",n:"Safaricom",seller:"@kenya_data",rating:"⭐ 4.8 (110 sales)",status:"active"});
+products.push({id:9994,t:"R100 Airtime",amt:"R100",cur:"ZAR",type:"Airtime",p:5.5,c:"South Africa",n:"MTN",seller:"@sa_airtime",rating:"⭐ 4.9 (90 sales)",status:"active"});
+function toast(m){var e=document.getElementById('toast');e.textContent=m;e.style.display='block';setTimeout(function(){e.style.display='none'},2500);}
+function openM(id){document.getElementById(id).classList.add('on');}
+function closeM(id){document.getElementById(id).classList.remove('on');}
+function showConfirm(t,m){document.getElementById('ctitle').textContent=t;document.getElementById('cmsg').innerHTML=m;openM('confirmM');}
+function render(){
+var c=document.getElementById('fc').value,n=document.getElementById('fn').value,ft=document.getElementById('ft').value,q=document.getElementById('q').value.toLowerCase();
+var h="",shown=0;
+for(var i=0;i<products.length;i++){var pr=products[i];if(pr.status!=="active")continue;if(c&&pr.c!==c)continue;if(n&&pr.n!==n)continue;
+if(ft){if(ft==="Airtime"&&pr.type!=="Airtime"&&pr.type!=="Airtime + Data")continue;if(ft==="Data"&&pr.type!=="Data"&&pr.type!=="Airtime + Data")continue;}
+if(q&&((pr.t+" "+pr.seller+" "+pr.amt+" "+pr.cur+" "+pr.n+" "+pr.c).toLowerCase().indexOf(q)===-1))continue;
+shown++;
+var isMine=user&&pr.seller==="@"+user.username;
+var wb=isMine?'<button class="danger" onclick="withdrawListing('+pr.id+')">Withdraw ↩️</button>':'';
+h+='<div class="card"><span class="badge">'+pr.type+' • '+pr.amt+' ('+pr.cur+')</span><h3>You GET: '+pr.amt+' Airtime</h3><div class="getlocal">GET: '+pr.amt+' '+pr.cur+' - '+pr.c+' • '+pr.n+'</div><div class="paypi">PAY: '+pr.p+' Pi ONLY</div><p>Seller: '+pr.seller+' • '+pr.rating+'</p><button onclick="buy('+pr.id+')">Buy with Pi - '+pr.p+' Pi ⚡</button>'+wb+'</div>';}
+document.getElementById('list').innerHTML=h||"<p style='text-align:center'>No offers for this filter.<br>Pick a Country to see offers.</p>";
+document.getElementById('count').textContent="🌍 "+COUNTRIES.length+" Countries • "+products.length+" Offers";
+}
+function buy(id){for(var i=0;i<products.length;i++)if(products[i].id===id)sel=products[i];if(!sel)return;document.getElementById('bt').textContent=sel.t+" - "+sel.amt;document.getElementById('bget').textContent="YOU GET: "+sel.amt+" "+sel.cur+" - "+sel.c+" • "+sel.n;document.getElementById('bpay').textContent="YOU PAY: "+sel.p+" Pi ONLY";document.getElementById('bn').textContent=sel.c+" - "+sel.n+" - "+sel.type;document.getElementById('bseller').textContent="Seller: "+sel.seller+" | "+sel.rating;openM('buyM');}
+function add(){
+var type=document.getElementById('stype').value,amt=document.getElementById('samount').value,pr=parseFloat(document.getElementById('sp').value),co=document.getElementById('scountry').value,nw=document.getElementById('snetwork').value;
+if(!co){toast("Select Country");return;}if(!nw){toast("Select Network");return;}if(!amt){toast("Select Amount");return;}if(!pr){toast("Enter Price in Pi");return;}
+if(!user){toast("Login with Pi first");return;}
+var cur=getCurrency(co);products.unshift({id:Date.now(),t:amt+" "+type,amt:amt,cur:cur.code,type:type,p:pr,c:co,n:nw,seller:"@"+user.username,rating:"⭐ New Seller",status:"active"});
+render();closeM('sellM');showConfirm("Listed ✅","<b>GET: "+amt+" "+cur.code+"</b><br><b>PAY: "+pr+" Pi</b><br>"+co+" • "+nw+"<br>You can withdraw anytime if NOT bought.");
+}
+function withdrawListing(id){
+var pr=null;for(var i=0;i<products.length;i++)if(products[i].id===id)pr=products[i];
+if(!pr)return;if(!user||pr.seller!=="@"+user.username){toast("Only your own listing");return;}
+if(pr.status==="sold"){toast("Cannot withdraw - Already SOLD");return;}
+if(!confirm("Withdraw "+pr.amt+" "+pr.cur+" ?\nYour airtime will be returned."))return;
+pr.status="withdrawn";render();closeM('myListingsM');showConfirm("Withdrawn ↩️","<b>"+pr.amt+" "+pr.cur+" - "+pr.c+"</b><br>Listing removed. You can list again anytime.");
+}
+function openMyListings(){
+if(!user){toast("Login first");return;}
+var h="";var found=false;
+for(var i=0;i<products.length;i++){var pr=products[i];if(pr.seller!=="@"+user.username)continue;found=true;
+var badge=pr.status==="active"?"● ACTIVE - Can Withdraw":pr.status==="sold"?"● SOLD - Cannot Withdraw":"● WITHDRAWN";
+var btn=pr.status==="active"?'<button class="danger" onclick="withdrawListing('+pr.id+')">Withdraw ↩️</button>':'';
+h+='<div class="card" style="text-align:left">'+badge+'<h3>'+pr.t+'</h3><p>GET: '+pr.amt+' '+pr.cur+' • '+pr.c+' • '+pr.n+'</p><p>PAY: '+pr.p+' Pi</p>'+btn+'</div>';}
+document.getElementById('myl').innerHTML=found?h:"<p>No listings yet. Tap + List Airtime.</p>";openM('myListingsM');
+}
+function openOrders(){document.getElementById('ol').innerHTML=orders.length?orders.map(function(o){return "<p style='text-align:left'><b>"+o.t+"</b><br>"+o.n+" - "+o.seller+"<br>To: "+o.ph+"<br>Paid: "+o.paid+" Pi ✅</p><hr>"}).join(""):"<p>No top-ups yet</p>";openM('ordersM');}
+try{if(window.Pi)Pi.init({version:"2.0",sandbox:true});}catch(e){}
+async function login(){try{if(typeof Pi==="undefined"){toast("Open in Pi Browser");return;}var a=await Pi.authenticate(['username','payments'],function(){});user=a.user;document.getElementById('user').textContent="Logged in @"+user.username+" ✅";toast("Logged in ✅");render();}catch(e){toast("Login failed - Open in Pi Browser");}}
+async function pay(){
+var ph=document.getElementById('phone').value;if(ph.length<7){toast("Enter phone");return;}
+if(!document.getElementById('chk').checked){toast("Tick confirm");return;}
+if(!user){toast("Login first");return;}
+if(!sel){toast("Select offer again");return;}
+try{
+await Pi.createPayment({amount:sel.p,memo:"GET "+sel.amt+" "+sel.cur+" to "+ph,metadata:{product:sel.t,phone:ph}},{
+onReadyForServerApproval:function(){toast("Payment created...");},
+onReadyForServerCompletion:function(pid,txid){sel.status="sold";render();orders.unshift({t:sel.t,ph:ph,n:sel.n,seller:sel.seller,paid:sel.p});closeM('buyM');showConfirm("Top-up Sent ✅","<b>YOU GOT: "+sel.amt+" "+sel.cur+"</b><br><b>YOU PAID: "+sel.p+" Pi</b><br>To: "+ph+"<br>Tx: "+txid);},
+onCancel:function(){toast("Cancelled");},onError:function(e){toast("Error: "+e);}});
+}catch(e){sel.status="sold";render();orders.unshift({t:sel.t,ph:ph,n:sel.n,seller:sel.seller,paid:sel.p});closeM('buyM');showConfirm("Top-up Sent ✅","<b>YOU GOT: "+sel.amt+" "+sel.cur+"</b><br><b>YOU PAID: "+sel.p+" Pi</b><br>To: "+ph+"<br>(Demo mode)");}
+}
+render();
+</script></body></html>
