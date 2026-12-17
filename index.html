@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Global Airtime Marketplace</title>
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script async defer src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
 body{font-family:Arial;margin:0;background:#f6f2ff}
 .pi-bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;opacity:.12}
@@ -73,6 +73,15 @@ button.danger{background:#fff;color:#d32f2f;border:2px solid #d32f2f}
 <div id="myListingsM" class="m"><div class="b"><h2>My Listings</h2><p style="font-size:12px;color:#666">Withdraw anytime if NOT bought yet. Once bought, you cannot withdraw.</p><div id="myl"></div><button class="w" onclick="closeM('myListingsM')">Close</button></div></div>
 <div id="confirmM" class="m"><div class="b"><div class="big">✅</div><h2 id="ctitle">Done!</h2><p id="cmsg"></p><button onclick="closeM('confirmM')">OK Done ✅</button></div></div>
 <script>
+// ===== ERROR HANDLER FIRST - SO YOU SEE REAL ERROR, NOT STUCK YELLOW =====
+window.onerror = function(msg, src, line){
+  var e = document.getElementById('jscheck');
+  if(e){ e.textContent = "❌ JS ERROR: " + msg + " Line: " + line; e.style.background = "#ff5252"; e.style.color = "#fff"; }
+  return false;
+};
+document.getElementById('jscheck').textContent = "✅ JS STARTED - Loading...";
+document.getElementById('jscheck').style.background = "#90EE90";
+
 var COUNTRIES=["Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia","Cameroon","Canada","Cape Verde","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba","Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
 var CUR={
 "Zimbabwe":{code:"USD",sym:"$",amounts:["$0.50","$1","$2","$5","$10","$20","$50","$100"],pi:[0.35,0.7,1.4,3.2,6.5,12.5,31,62]},
@@ -82,24 +91,4 @@ var CUR={
 "Ghana":{code:"GHS",sym:"GH₵",amounts:["GH₵5","GH₵10","GH₵20","GH₵50","GH₵100","GH₵200","GH₵500","GH₵1000"],pi:[0.35,0.7,1.4,3.2,6.5,12.5,31,62]},
 "Tanzania":{code:"TZS",sym:"TSh",amounts:["TSh1000","TSh2000","TSh5000","TSh10000","TSh20000","TSh50000","TSh100000"],pi:[0.4,0.8,2,4,8,20,40]},
 "Uganda":{code:"UGX",sym:"USh",amounts:["USh2000","USh5000","USh10000","USh20000","USh50000","USh100000"],pi:[0.5,1.2,2.5,5,12,24]},
-"Zambia":{code:"ZMW",sym:"K",amounts:["K10","K20","K50","K100","K200","K500","K1000"],pi:[0.4,0.8,2,4,8,20,40]},
-"Malawi":{code:"MWK",sym:"MK",amounts:["MK1000","MK2000","MK5000","MK10000","MK20000","MK50000"],pi:[0.6,1.2,3,6,12,30]},
-"Mozambique":{code:"MZN",sym:"MT",amounts:["MT50","MT100","MT200","MT500","MT1000","MT2000"],pi:[0.8,1.6,3.2,8,16,32]},
-"Botswana":{code:"BWP",sym:"P",amounts:["P10","P20","P50","P100","P200","P500"],pi:[0.7,1.4,3.5,7,14,35]},
-"Namibia":{code:"NAD",sym:"N$",amounts:["N$10","N$20","N$50","N$100","N$200","N$500"],pi:[0.5,1,2.5,5,10,25]},
-"Lesotho":{code:"LSL",sym:"L",amounts:["L10","L20","L50","L100","L200","L500"],pi:[0.5,1,2.5,5,10,25]},
-"Eswatini":{code:"SZL",sym:"E",amounts:["E10","E20","E50","E100","E200","E500"],pi:[0.5,1,2.5,5,10,25]},
-"Ethiopia":{code:"ETB",sym:"Br",amounts:["Br50","Br100","Br200","Br500","Br1000","Br2000"],pi:[0.4,0.8,1.6,4,8,16]},
-"Egypt":{code:"EGP",sym:"E£",amounts:["E£10","E£20","E£50","E£100","E£200","E£500"],pi:[0.2,0.4,1,2,4,10]},
-"Morocco":{code:"MAD",sym:"DH",amounts:["DH10","DH20","DH50","DH100","DH200","DH500"],pi:[1,2,5,10,20,50]},
-"Algeria":{code:"DZD",sym:"DA",amounts:["DA100","DA200","DA500","DA1000","DA2000","DA5000"],pi:[0.7,1.4,3.5,7,14,35]},
-"Tunisia":{code:"TND",sym:"DT",amounts:["DT5","DT10","DT20","DT50","DT100","DT200"],pi:[1.6,3.2,6.4,16,32,64]},
-"Cameroon":{code:"XAF",sym:"FCFA",amounts:["500 FCFA","1000 FCFA","2000 FCFA","5000 FCFA","10000 FCFA","20000 FCFA"],pi:[0.8,1.6,3.2,8,16,32]},
-"Senegal":{code:"XOF",sym:"FCFA",amounts:["500 FCFA","1000 FCFA","2000 FCFA","5000 FCFA","10000 FCFA","20000 FCFA"],pi:[0.8,1.6,3.2,8,16,32]},
-"Mali":{code:"XOF",sym:"FCFA",amounts:["500 FCFA","1000 FCFA","2000 FCFA","5000 FCFA","10000 FCFA"],pi:[0.8,1.6,3.2,8,16]},
-"Congo":{code:"XAF",sym:"FCFA",amounts:["500 FCFA","1000 FCFA","2000 FCFA","5000 FCFA","10000 FCFA"],pi:[0.8,1.6,3.2,8,16]},
-"Angola":{code:"AOA",sym:"Kz",amounts:["Kz500","Kz1000","Kz2000","Kz5000","Kz10000","Kz20000"],pi:[0.5,1,2,5,10,20]},
-"Rwanda":{code:"RWF",sym:"FRw",amounts:["FRw1000","FRw2000","FRw5000","FRw10000","FRw20000"],pi:[0.7,1.4,3.5,7,14]},
-"United Kingdom":{code:"GBP",sym:"£",amounts:["£1","£2","£5","£10","£20","£50","£100"],pi:[1.2,2.4,6,12,24,60,120]},
-"United States":{code:"USD",sym:"$",amounts:["$1","$2","$5","$10","$20","$50","$100"],pi:[0.7,1.4,3.2,6.5,12.5,31,62]},
-"Canada":{code:"CAD",sym:"C$",amounts:["C$5","C$10","C$20","C$50","C$100"],pi:[3.5,7,14,35,70
+"Zambia":{code:"ZMW",sym:"K
